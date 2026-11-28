@@ -17,63 +17,68 @@
 </head>
 <body class="h-full flex flex-col justify-between selection:bg-blue-600 selection:text-white" style="background-color: var(--bg-main); color: var(--text-main);">
 
-  <!-- TOP APP BAR (Google Workspace Clean Style) -->
-  <header style="background-color: var(--header-bg); border-bottom: 1px solid var(--border-color);" class="h-16 px-6 flex items-center justify-between select-none relative z-30">
+  <!-- TOP APP BAR (Authentic Google Meet Clean Workspace Header) -->
+  <header style="background-color: var(--header-bg); border-bottom: 1px solid var(--border-color);" class="h-16 px-6 sm:px-8 flex items-center justify-between select-none relative z-30">
     <!-- Brand Logo -->
     <a href="/" class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-[#1a73e8] flex items-center justify-center text-white text-base font-bold shadow-sm">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1a73e8] to-[#1557b0] flex items-center justify-center text-white text-lg font-bold shadow-sm">
         <i class="fa-solid fa-video"></i>
       </div>
-      <div class="flex flex-col">
-        <div class="flex items-center gap-2">
-          <span class="text-base font-bold text-white tracking-tight">TeamUp AI</span>
-          <span class="text-[11px] px-1.5 py-0.2 rounded bg-[#3c4043] text-slate-300 font-mono">Meet</span>
-        </div>
-        <span class="text-[11px]" style="color: var(--text-sub);">Họp video & Điều phối đồ án nhóm</span>
+      <div class="flex items-center gap-2">
+        <span class="text-lg font-semibold text-white tracking-tight">TeamUp AI</span>
+        <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#3c4043] text-slate-300 font-medium">Meet</span>
       </div>
     </a>
 
     <!-- Top Right Controls -->
     <div class="flex items-center gap-4 text-xs">
       <!-- Live Clock & Date -->
-      <div class="hidden md:flex items-center gap-2 font-medium" style="color: var(--text-sub);">
-        <span id="landingClock" class="font-mono text-sm text-slate-200">00:15</span>
+      <div class="hidden sm:flex items-center gap-2 font-medium text-slate-400">
+        <span id="landingClock" class="font-mono text-sm text-slate-200">22:48</span>
         <span>•</span>
         <span id="landingDate">T7, 28 thg 11</span>
       </div>
 
-      <div class="h-4 w-px bg-[#3c4043] hidden md:block"></div>
+      <div class="h-5 w-px bg-[#3c4043] hidden sm:block"></div>
+
+      <!-- Quick Help & Feedback Icons -->
+      <div class="hidden md:flex items-center gap-1 text-slate-400">
+        <button onclick="alert('TeamUp AI Meet v2.5\nNền tảng họp trực tuyến WebRTC P2P tích hợp điều phối đồ án AI')" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/5 hover:text-white transition" title="Trợ giúp">
+          <i class="fa-regular fa-circle-question text-base"></i>
+        </button>
+      </div>
 
       <!-- Auth State Control (Guest vs Authenticated User) -->
       <div class="relative">
         
-        <!-- STATE 1: GUEST (NOT LOGGED IN) -->
-        <div id="authGuestBar" class="flex items-center gap-2.5">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/40 bg-amber-950/20 text-xs text-amber-300 font-medium">
-            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span>Khách (Chưa đăng nhập)</span>
-          </div>
-          <button onclick="openAuthModal('login')" class="px-4 py-1.5 rounded-lg btn-primary font-semibold text-xs shadow-sm flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <!-- STATE 1: GUEST (NOT LOGGED IN) - Sleek Google Sign-In Button -->
+        <div id="authGuestBar">
+          <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-full border border-[#5f6368] hover:border-[#8ab4f8] hover:bg-white/5 text-white font-medium text-xs flex items-center gap-2.5 transition shadow-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+            </svg>
             <span>Đăng nhập</span>
           </button>
         </div>
 
-        <!-- STATE 2: AUTHENTICATED USER (LOGGED IN) -->
+        <!-- STATE 2: AUTHENTICATED USER (LOGGED IN) - Sleek Google Profile Pill -->
         <div id="authUserBar" class="hidden">
-          <button onclick="toggleUserDropdown()" id="btnUserPill" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border hover:bg-white/5 transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <button onclick="toggleUserDropdown()" id="btnUserPill" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-[#3c4043] hover:bg-white/5 transition" style="background-color: var(--bg-card);">
             <div id="headerAvatarBox" class="w-7 h-7 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 shadow-sm">
               <span id="headerAvatarInitials">SL</span>
             </div>
-            <span id="headerUserName" class="font-medium text-slate-200 max-w-[130px] truncate">Sơn Lê</span>
+            <span id="headerUserName" class="font-medium text-slate-200 max-w-[120px] truncate">Sơn Lê</span>
             <span class="text-[10px] text-slate-400 font-mono" id="headerUserRole">(Leader)</span>
             <i class="fa-solid fa-caret-down text-[10px] text-slate-400"></i>
           </button>
 
           <!-- User Profile Dropdown Menu -->
-          <div id="menuUserDropdown" class="hidden absolute right-0 top-full mt-2 w-72 rounded-xl border shadow-2xl z-40 p-3.5 space-y-3 transition-all" style="background-color: var(--bg-panel); border-color: var(--border-color);">
-            <div class="flex items-center gap-3 pb-3 border-b" style="border-color: var(--border-color);">
-              <div id="dropdownAvatarBox" class="w-11 h-11 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-sm font-bold shrink-0 overflow-hidden shadow">
+          <div id="menuUserDropdown" class="hidden absolute right-0 top-full mt-2 w-72 rounded-2xl border border-[#3c4043] shadow-2xl z-40 p-4 space-y-3 transition-all" style="background-color: #28292a;">
+            <div class="flex items-center gap-3 pb-3 border-b border-[#3c4043]">
+              <div id="dropdownAvatarBox" class="w-12 h-12 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-base font-bold shrink-0 overflow-hidden shadow">
                 <span id="dropdownAvatarInitials">SL</span>
               </div>
               <div class="overflow-hidden flex-1">
@@ -87,11 +92,11 @@
             </div>
 
             <div class="space-y-1 text-xs">
-              <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200 flex items-center gap-2.5 transition">
+              <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-2.5 transition">
                 <i class="fa-solid fa-users-gear text-slate-400 w-4 text-center"></i>
                 <span>Chuyển tài khoản khác</span>
               </button>
-              <button onclick="handleLogout()" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-950/30 text-rose-400 flex items-center gap-2.5 transition">
+              <button onclick="handleLogout()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-rose-950/30 text-rose-400 flex items-center gap-2.5 transition">
                 <i class="fa-solid fa-arrow-right-from-bracket text-rose-400 w-4 text-center"></i>
                 <span>Đăng xuất tài khoản</span>
               </button>
@@ -105,114 +110,48 @@
   </header>
 
   <!-- MAIN CONTAINER: TWO-COLUMN CLEAN WORKSPACE -->
-  <main class="flex-1 max-w-7xl mx-auto w-full px-6 py-6 flex flex-col lg:flex-row items-center justify-center gap-10 overflow-y-auto">
+  <main class="flex-1 max-w-7xl mx-auto w-full px-6 sm:px-12 py-8 flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16 overflow-y-auto">
     
-    <!-- LEFT COLUMN: Room Controls & User Identity Setup -->
-    <div class="flex-1 max-w-lg space-y-6">
+    <!-- LEFT COLUMN: Room Controls & Hero Headline -->
+    <div class="flex-1 max-w-xl space-y-6">
       
       <!-- Headline & Introduction -->
-      <div class="space-y-2">
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-snug">
-          Cuộc họp video và điều phối đồ án nhóm
+      <div class="space-y-3">
+        <h1 class="text-4xl sm:text-[44px] font-normal tracking-tight text-white leading-[1.2]">
+          Cuộc họp video bảo mật cho đồ án & nhóm của bạn
         </h1>
-        <p class="text-sm leading-relaxed" style="color: var(--text-sub);">
-          Không gian họp trực tuyến bảo mật, kết nối trực tiếp qua WebRTC P2P. Tích hợp bảng Kanban điều phối phân chia nhiệm vụ và hỗ trợ lập trình.
+        <p class="text-base text-[#9aa0a6] leading-relaxed max-w-lg">
+          TeamUp AI mang lại trải nghiệm họp trực tuyến độ trễ 0s qua WebRTC P2P, đồng hành cùng trợ lý AI tự động bóc tách thẻ việc Kanban và hỗ trợ lập trình theo thời gian thực.
         </p>
       </div>
 
-      <!-- IDENTITY BOX: GUEST VS LOGGED IN -->
-      <div id="identityContainer">
-        <!-- Guest Notice (Rendered dynamically when not logged in) -->
-        <div id="identityGuestBox" class="p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-amber-300 flex items-center gap-2">
-              <i class="fa-solid fa-user-xmark text-amber-400"></i> Trạng thái: Khách vãng lai (Chưa đăng nhập)
-            </span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono font-medium">Bắt buộc đăng nhập</span>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            Hệ thống yêu cầu xác thực danh tính để vào phòng họp. Vui lòng đăng nhập bằng <b>tài khoản Google</b> hoặc <b>Email</b> để mở khóa quyền tạo phòng và tham gia.
-          </p>
-          <div class="pt-1 flex items-center gap-2.5">
-            <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-lg btn-primary text-xs font-semibold flex items-center gap-2 shadow">
-              <i class="fa-solid fa-lock-open"></i> Đăng nhập để mở khóa
-            </button>
-            <button onclick="handleGoogleSignInPrompt()" class="px-3 py-2 rounded-lg border border-[#5f6368] hover:bg-white/5 text-xs font-medium text-white flex items-center gap-2 transition">
-              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-              </svg>
-              <span>Dùng Google</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Authenticated Profile Box (Rendered when logged in) -->
-        <div id="identityUserBox" class="hidden p-4 rounded-xl border space-y-3" style="background-color: var(--bg-card); border-color: var(--border-color);">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="text-xs font-semibold text-white">Tài khoản đã xác thực:</span>
-            </div>
-            <button onclick="openAuthModal('login')" class="text-[11px] text-[#1a73e8] hover:underline flex items-center gap-1">
-              <i class="fa-solid fa-arrow-right-arrow-left"></i> Đổi tài khoản
-            </button>
-          </div>
-
-          <div class="flex items-center gap-3 p-2.5 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <div id="identityAvatarBox" class="w-10 h-10 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-sm font-bold overflow-hidden shrink-0 shadow">
-              <span id="identityAvatarInitials">SL</span>
-            </div>
-            <div class="overflow-hidden flex-1">
-              <div id="identityUserName" class="font-bold text-white text-xs truncate">Sơn Lê</div>
-              <div id="identityUserEmail" class="text-[11px] text-slate-400 truncate">sonle.dev@gmail.com</div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-300 mb-1">Vai trò trong đồ án:</label>
-            <select id="selectUserRole" class="w-full px-3 py-2 rounded-lg border text-white focus:outline-none focus:border-[#1a73e8] transition cursor-pointer text-xs" style="background-color: var(--bg-input); border-color: var(--border-color);">
-              <option value="Team Leader">⭐ Trưởng nhóm (Team Leader)</option>
-              <option value="Backend Dev">⚙️ Backend Developer</option>
-              <option value="Frontend Dev">🎨 Frontend Developer</option>
-              <option value="Fullstack Dev">🚀 Fullstack Developer</option>
-              <option value="Database Architect">🗄️ CSDL & Cloud</option>
-              <option value="UI/UX Designer">✨ Thiết kế UI/UX</option>
-              <option value="Tester QA">🧪 Kiểm thử viên (Tester QA)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
       <!-- Action Row (New Meeting + Join by Code) -->
-      <div class="space-y-3">
+      <div class="space-y-3 pt-1">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           
-          <!-- New Meeting Dropdown Button -->
+          <!-- New Meeting Dropdown Button (Google Meet Style) -->
           <div class="relative">
             <button onclick="handleNewMeetingClick()" id="btnNewMeeting" 
-              class="w-full sm:w-auto px-4 py-2.5 rounded-lg btn-primary font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition">
-              <i class="fa-solid fa-video"></i>
+              class="w-full sm:w-auto px-5 py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] font-medium text-sm text-white flex items-center justify-center gap-2.5 shadow transition">
+              <i class="fa-solid fa-video text-xs"></i>
               <span>Cuộc họp mới</span>
               <i class="fa-solid fa-caret-down text-[10px] ml-0.5"></i>
             </button>
 
             <!-- Dropdown Menu -->
-            <div id="menuNewMeeting" class="hidden absolute top-full left-0 mt-1.5 w-64 rounded-xl border shadow-xl z-30 py-1" style="background-color: var(--bg-panel); border-color: var(--border-color);">
-              <button onclick="startInstantMeeting()" class="w-full px-3.5 py-2.5 text-left text-xs text-slate-200 hover:bg-white/5 flex items-center gap-2.5 transition">
-                <i class="fa-solid fa-bolt text-[#1a73e8] w-4 text-center"></i>
+            <div id="menuNewMeeting" class="hidden absolute top-full left-0 mt-2 w-64 rounded-2xl border border-[#3c4043] shadow-2xl z-30 py-1.5" style="background-color: #28292a;">
+              <button onclick="startInstantMeeting()" class="w-full px-4 py-3 text-left text-xs text-slate-200 hover:bg-white/5 flex items-center gap-3 transition">
+                <i class="fa-solid fa-bolt text-[#8ab4f8] w-4 text-center"></i>
                 <div>
                   <div class="font-semibold text-white">Bắt đầu cuộc họp tức thì</div>
-                  <div class="text-[10px]" style="color: var(--text-sub);">Tạo phòng và tham gia ngay</div>
+                  <div class="text-[10px] text-slate-400">Tạo phòng và tham gia ngay</div>
                 </div>
               </button>
-              <button onclick="createMeetingForLater()" class="w-full px-3.5 py-2.5 text-left text-xs text-slate-200 hover:bg-white/5 flex items-center gap-2.5 transition border-t" style="border-color: var(--border-color);">
-                <i class="fa-solid fa-link text-[#1a73e8] w-4 text-center"></i>
+              <button onclick="createMeetingForLater()" class="w-full px-4 py-3 text-left text-xs text-slate-200 hover:bg-white/5 flex items-center gap-3 transition border-t border-[#3c4043]">
+                <i class="fa-solid fa-link text-[#8ab4f8] w-4 text-center"></i>
                 <div>
                   <div class="font-semibold text-white">Tạo liên kết để dùng sau</div>
-                  <div class="text-[10px]" style="color: var(--text-sub);">Sao chép đường link gửi nhóm</div>
+                  <div class="text-[10px] text-slate-400">Sao chép đường link gửi nhóm</div>
                 </div>
               </button>
             </div>
@@ -220,102 +159,154 @@
 
           <!-- Join by Code Input -->
           <div class="flex-1 flex items-center gap-2">
-            <div class="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-              <i class="fa-solid fa-keyboard text-slate-400 text-xs"></i>
+            <div class="flex-1 flex items-center gap-3 px-4 py-2.5 rounded-full border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] transition bg-transparent">
+              <i class="fa-solid fa-keyboard text-[#9aa0a6] text-sm"></i>
               <input type="text" id="inputMeetingCode" placeholder="Nhập mã hoặc đường link..." 
-                class="w-full bg-transparent text-xs text-white focus:outline-none placeholder:text-slate-500">
+                class="w-full bg-transparent text-sm text-white focus:outline-none placeholder:text-[#9aa0a6]">
             </div>
             <button onclick="joinMeetingFromInput()" id="btnJoinInput" 
-              class="px-4 py-2 rounded-lg border text-xs font-semibold text-[#1a73e8] hover:bg-white/5 transition" style="border-color: var(--border-color);">
+              class="px-5 py-2.5 rounded-full text-sm font-medium text-[#8ab4f8] hover:bg-blue-500/10 transition">
               Tham gia
             </button>
           </div>
 
         </div>
 
-        <!-- Shortcut Links -->
-        <div class="flex items-center gap-2 text-xs" style="color: var(--text-sub);">
-          <span class="text-[11px]">Phòng mẫu:</span>
-          <button onclick="quickFillCode('teamup-dev-warroom')" class="px-2 py-0.5 rounded border font-mono text-[11px] hover:text-white transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+        <!-- Subtle Helper Notice / User State (Zero Clutter) -->
+        <div id="identityContainer" class="pt-1">
+          <!-- Guest subtle hint -->
+          <div id="identityGuestBox" class="flex items-center gap-2 text-xs text-slate-400">
+            <i class="fa-solid fa-shield-halved text-[#8ab4f8]"></i>
+            <span>Bạn đang ở chế độ khách. <button onclick="openAuthModal('login')" class="text-[#8ab4f8] hover:underline font-medium">Đăng nhập tài khoản</button> để kích hoạt đầy đủ quyền tạo và lưu biên bản họp.</span>
+          </div>
+
+          <!-- Authenticated Profile Card (Rendered when logged in) -->
+          <div id="identityUserBox" class="hidden p-3.5 rounded-2xl border border-[#3c4043] bg-[#28292a]/70 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div id="identityAvatarBox" class="w-9 h-9 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 shadow">
+                  <span id="identityAvatarInitials">SL</span>
+                </div>
+                <div class="overflow-hidden">
+                  <div class="text-xs font-semibold text-white flex items-center gap-1.5">
+                    <span id="identityUserName">Sơn Lê</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono">Đã xác thực</span>
+                  </div>
+                  <div id="identityUserEmail" class="text-[11px] text-slate-400 truncate">sonle.dev@gmail.com</div>
+                </div>
+              </div>
+              <button onclick="openAuthModal('login')" class="text-xs text-[#8ab4f8] hover:underline">Đổi tài khoản</button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1 border-t border-[#3c4043] text-xs">
+              <label class="text-slate-400 shrink-0 text-[11px]">Vai trò trong đồ án:</label>
+              <select id="selectUserRole" class="flex-1 px-2.5 py-1 rounded-lg border border-[#3c4043] bg-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#8ab4f8] cursor-pointer">
+                <option value="Team Leader">⭐ Trưởng nhóm (Team Leader)</option>
+                <option value="Backend Dev">⚙️ Backend Developer</option>
+                <option value="Frontend Dev">🎨 Frontend Developer</option>
+                <option value="Fullstack Dev">🚀 Fullstack Developer</option>
+                <option value="Database Architect">🗄️ CSDL & Cloud</option>
+                <option value="UI/UX Designer">✨ Thiết kế UI/UX</option>
+                <option value="Tester QA">🧪 Kiểm thử viên (Tester QA)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested Meeting Codes -->
+        <div class="flex items-center gap-2 text-xs pt-1 text-[#9aa0a6]">
+          <span class="text-[11px]">Phòng gợi ý:</span>
+          <button onclick="quickFillCode('teamup-dev-warroom')" class="px-2.5 py-1 rounded-full border border-[#3c4043] bg-[#28292a] font-mono text-[11px] text-slate-300 hover:text-white hover:border-[#8ab4f8] transition">
             teamup-dev-warroom
           </button>
-          <button onclick="quickFillCode('doan-tot-nghiep-2026')" class="px-2 py-0.5 rounded border font-mono text-[11px] hover:text-white transition" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <button onclick="quickFillCode('doan-tot-nghiep-2026')" class="px-2.5 py-1 rounded-full border border-[#3c4043] bg-[#28292a] font-mono text-[11px] text-slate-300 hover:text-white hover:border-[#8ab4f8] transition">
             doan-tot-nghiep-2026
           </button>
         </div>
       </div>
 
-      <!-- Clean System Specs (Scientific & Informative) -->
-      <div class="pt-4 border-t grid grid-cols-3 gap-3 text-xs" style="border-color: var(--border-color); color: var(--text-sub);">
-        <div>
-          <span class="block font-medium text-slate-300">Giao thức</span>
-          <span class="text-[11px] font-mono text-slate-400">WebRTC Mesh P2P</span>
+      <!-- Clean System Specs (Google Meet Style Feature Highlights) -->
+      <div class="pt-5 border-t border-[#3c4043] grid grid-cols-3 gap-4 text-xs text-[#9aa0a6]">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-1.5 font-medium text-slate-300">
+            <i class="fa-solid fa-bolt text-[#8ab4f8] text-[11px]"></i>
+            <span>WebRTC P2P</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Độ trễ 0s, bảo mật đầu cuối</p>
         </div>
-        <div>
-          <span class="block font-medium text-slate-300">Trợ lý AI</span>
-          <span class="text-[11px] font-mono text-slate-400">Gemini 3.1 Flash-Lite</span>
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-1.5 font-medium text-slate-300">
+            <i class="fa-solid fa-brain text-[#8ab4f8] text-[11px]"></i>
+            <span>Gemini 3.1 AI</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Tự động phân việc Kanban</p>
         </div>
-        <div>
-          <span class="block font-medium text-slate-300">Bảo mật mã</span>
-          <span class="text-[11px] font-mono text-slate-400">Git Secret Guard</span>
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-1.5 font-medium text-slate-300">
+            <i class="fa-solid fa-shield text-[#8ab4f8] text-[11px]"></i>
+            <span>Git Guard</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Ngăn ngừa lộ API Key</p>
         </div>
       </div>
 
     </div>
 
     <!-- RIGHT COLUMN: PRACTICAL GREEN ROOM / HARDWARE PREVIEW -->
-    <div class="flex-1 max-w-md w-full">
-      <div class="rounded-2xl border p-5 space-y-4 shadow-lg" style="background-color: var(--bg-panel); border-color: var(--border-color);">
+    <div class="flex-1 max-w-[460px] w-full">
+      <div class="rounded-3xl border border-[#3c4043] p-6 space-y-4 shadow-2xl" style="background-color: #202124;">
         
-        <div class="flex items-center justify-between pb-2 border-b text-xs" style="border-color: var(--border-color);">
-          <span class="font-semibold text-slate-200 flex items-center gap-1.5">
-            <i class="fa-solid fa-sliders text-[#1a73e8]"></i> Kiểm tra Camera & Micro
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-[#3c4043] text-xs">
+          <span class="font-medium text-slate-200 flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-[#8ab4f8]"></i> Sảnh kiểm tra thiết bị
           </span>
-          <span id="deviceStatusBadge" class="text-[11px] px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 font-mono">
-            Sẵn sàng
+          <span id="deviceStatusBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span>Sẵn sàng</span>
           </span>
         </div>
 
         <!-- Video Preview Box (16:9 Aspect Ratio) -->
-        <div class="w-full aspect-video rounded-xl border relative overflow-hidden flex items-center justify-center" style="background-color: var(--bg-tile); border-color: var(--border-color);">
+        <div class="w-full aspect-video rounded-2xl border border-[#3c4043] relative overflow-hidden flex items-center justify-center shadow-inner" style="background-color: #131314;">
           <!-- Live Video Element -->
-          <video id="hardwarePreviewVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+          <video id="hardwarePreviewVideo" autoplay playsinline muted class="w-full h-full object-cover hidden -scale-x-100"></video>
 
           <!-- Avatar Fallback when Camera is Off (Shows real Google Avatar or Initials) -->
-          <div id="hardwareAvatarFallback" class="flex flex-col items-center justify-center gap-2 select-none">
-            <div id="previewAvatarCircle" class="w-20 h-20 rounded-full bg-[#3c4043] border border-[#5f6368] flex items-center justify-center text-2xl font-bold text-white shadow-md overflow-hidden">
+          <div id="hardwareAvatarFallback" class="flex flex-col items-center justify-center gap-2.5 select-none">
+            <div id="previewAvatarCircle" class="w-20 h-20 rounded-full bg-[#3c4043] border border-[#5f6368] flex items-center justify-center text-2xl font-bold text-white shadow-lg overflow-hidden transition-all duration-200">
               <span id="previewAvatarInitials">SL</span>
             </div>
             <span id="previewCamStatusText" class="text-xs text-slate-400 font-medium">Camera đang tắt</span>
           </div>
 
-          <!-- Bottom Control Bar over Video -->
-          <div class="absolute bottom-3 inset-x-0 flex items-center justify-center gap-3 z-10">
+          <!-- Bottom Control Bar over Video (Google Meet Floating Style) -->
+          <div class="absolute bottom-3.5 inset-x-0 flex items-center justify-center gap-3.5 z-10">
             <button onclick="togglePreviewMic()" id="btnPreviewMic" 
-              class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#3c4043] hover:bg-[#474a4d] border border-white/10 shadow transition" title="Bật/Tắt Micro">
-              <i class="fa-solid fa-microphone text-xs"></i>
+              class="w-11 h-11 rounded-full flex items-center justify-center text-white bg-[#3c4043] hover:bg-[#474a4d] border border-white/10 shadow-lg transition" title="Bật/Tắt Micro">
+              <i class="fa-solid fa-microphone text-sm"></i>
             </button>
             <button onclick="togglePreviewCam()" id="btnPreviewCam" 
-              class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#ea4335] hover:opacity-90 border border-white/10 shadow transition" title="Bật/Tắt Camera">
-              <i class="fa-solid fa-video-slash text-xs"></i>
+              class="w-11 h-11 rounded-full flex items-center justify-center text-white bg-[#ea4335] hover:opacity-90 border border-white/10 shadow-lg transition" title="Bật/Tắt Camera">
+              <i class="fa-solid fa-video-slash text-sm"></i>
             </button>
           </div>
         </div>
 
         <!-- Audio Volume Meter (Live Decibel Indicator) -->
         <div class="space-y-1.5 text-xs">
-          <div class="flex items-center justify-between text-[11px]" style="color: var(--text-sub);">
+          <div class="flex items-center justify-between text-[11px] text-[#9aa0a6]">
             <span>Âm lượng micro:</span>
-            <span id="volumeLevelText" class="font-mono text-slate-300">Bình thường</span>
+            <span id="volumeLevelText" class="font-mono text-emerald-400">Thu âm tốt</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-[#3c4043] overflow-hidden">
-            <div id="audioLevelBar" class="h-full bg-emerald-400 transition-all duration-75" style="width: 0%;"></div>
+            <div id="audioLevelBar" class="h-full bg-gradient-to-r from-emerald-400 to-[#1a73e8] transition-all duration-75" style="width: 0%;"></div>
           </div>
         </div>
 
-        <!-- Direct Join Button -->
-        <button onclick="joinActiveMeeting()" id="btnEnterRoom" class="w-full py-2.5 rounded-lg btn-primary font-semibold text-xs flex items-center justify-center gap-2 shadow transition">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <!-- Enter Room Action Button (Google Meet Style) -->
+        <button onclick="joinActiveMeeting()" id="btnEnterRoom" class="w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md transition">
+          <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
           <span id="btnEnterRoomText">Vào phòng ngay</span>
         </button>
 
@@ -324,18 +315,18 @@
 
   </main>
 
-  <!-- FOOTER -->
-  <footer style="background-color: var(--footer-bg); border-top: 1px solid var(--border-color);" class="h-12 px-6 flex items-center justify-between text-xs select-none" style="color: var(--text-sub);">
-    <div class="flex items-center gap-4 text-slate-400">
+  <!-- FOOTER (Clean Minimalist Google Style) -->
+  <footer style="background-color: var(--footer-bg); border-top: 1px solid var(--border-color);" class="h-12 px-6 sm:px-8 flex items-center justify-between text-xs select-none text-[#9aa0a6]">
+    <div class="flex items-center gap-4">
       <span>TeamUp AI © 2026 • Nền tảng điều phối đồ án nhóm</span>
       <span>|</span>
       <a href="https://github.com/sonle-dev/TeamUp-AI" target="_blank" class="hover:text-white transition flex items-center gap-1">
-        <i class="fa-brands fa-github"></i> Mã nguồn GitHub
+        <i class="fa-brands fa-github"></i> GitHub
       </a>
     </div>
-    <div class="flex items-center gap-2 text-slate-400 text-[11px]">
+    <div class="flex items-center gap-2 text-[11px]">
       <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span>Hệ thống trực tuyến (Port 5000)</span>
+      <span>Sẵn sàng (Port 5000)</span>
     </div>
   </footer>
 
@@ -646,10 +637,10 @@
           previewAvatarCircle.innerHTML = '<span class="text-slate-400 font-bold">K</span>';
         }
 
-        // Lock enter room button
+        // Enter room button prompts sign in cleanly
         if (btnEnterRoom) {
-          btnEnterRoom.className = 'w-full py-2.5 rounded-lg bg-[#3c4043] text-slate-300 font-semibold text-xs flex items-center justify-center gap-2 shadow hover:bg-[#474a4d] transition cursor-pointer';
-          if (btnEnterRoomText) btnEnterRoomText.innerText = 'Đăng nhập để vào phòng (Đang khóa)';
+          btnEnterRoom.className = 'w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer';
+          if (btnEnterRoomText) btnEnterRoomText.innerHTML = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#ffffff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#ffffff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#ffffff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#ffffff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg> <span>Đăng nhập để vào phòng</span>';
         }
       } else {
         // LOGGED-IN MODE
@@ -691,8 +682,8 @@
 
         // Unlock enter room button
         if (btnEnterRoom) {
-          btnEnterRoom.className = 'w-full py-2.5 rounded-lg btn-primary font-semibold text-xs flex items-center justify-center gap-2 shadow transition';
-          if (btnEnterRoomText) btnEnterRoomText.innerText = 'Vào phòng ngay';
+          btnEnterRoom.className = 'w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer';
+          if (btnEnterRoomText) btnEnterRoomText.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> <span>Vào phòng ngay</span>';
         }
       }
     }
@@ -709,8 +700,8 @@
     function checkGatedAuth() {
       const user = getStoredAuthUser();
       if (!user) {
-        alert('⚠️ Bạn chưa đăng nhập!\nHệ thống yêu cầu đăng nhập tài khoản trước khi tạo hoặc tham gia cuộc họp.');
         openAuthModal('login');
+        showAuthAlert('Vui lòng đăng nhập tài khoản trước khi tạo hoặc tham gia cuộc họp.', false);
         return false;
       }
       return true;
