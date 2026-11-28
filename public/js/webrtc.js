@@ -345,6 +345,30 @@ class WebRTCManager {
     return false;
   }
 
+  // Force Set Microphone State (e.g. When Host Mutes You)
+  setMic(enabled) {
+    if (!this.localStream) return false;
+    const audioTrack = this.localStream.getAudioTracks()[0];
+    if (audioTrack) {
+      this.isMicOn = !!enabled;
+      audioTrack.enabled = this.isMicOn;
+
+      if (!this.isMicOn && this.isSpeaking) {
+        this.setSpeaking(false);
+      }
+
+      if (this.socket) {
+        this.socket.emit('mic-state', {
+          roomId: this.roomId,
+          isMicOn: this.isMicOn
+        });
+      }
+
+      return this.isMicOn;
+    }
+    return false;
+  }
+
   // Toggle Screen Share
   async toggleScreenShare() {
     if (!this.isScreenSharing) {

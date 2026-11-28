@@ -47,12 +47,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const roomId = extractAndNormalizeRoomId();
   const urlParams = new URLSearchParams(window.location.search);
   const userName = urlParams.get('name') || savedUser.name;
-  const userRole = urlParams.get('role') || savedUser.role;
   const userAvatar = savedUser.avatar || '';
 
   // Synchronize clean canonical URL in browser address bar without reloading
   try {
-    const canonicalUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(userName)}&role=${encodeURIComponent(userRole)}`;
+    const canonicalUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(userName)}`;
     if (window.location.href !== canonicalUrl) {
       window.history.replaceState(null, '', canonicalUrl);
     }
@@ -112,8 +111,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  let isCurrentHost = false;
+  let currentHostId = null;
+
   const localUserTagEl = document.getElementById('localUserTag');
-  if (localUserTagEl) localUserTagEl.innerText = `${userName} (Bạn - ${userRole})`;
+  if (localUserTagEl) localUserTagEl.innerHTML = `<span class="font-medium">${userName} (Bạn)</span> <span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-700/60 text-slate-300 border border-slate-600/40">Thành viên</span>`;
 
   // 2. Connect to Socket.io Signaling Server
   const socket = io();
@@ -149,21 +151,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     const info = peerMetadata.get(peerId) || { name: `Thành viên (${peerId.slice(0, 5)})`, role: 'Thành viên', avatar: '', isCamOn: false, isMicOn: true };
     const initials = getInitials(info.name);
     const peerColor = getUserAvatarColor(info.name);
+    const isPeerHost = (peerId === currentHostId) || (info && !!info.isHost);
+    const roleBadgeHtml = isPeerHost
+      ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-amber-500/40 bg-amber-500/15 text-amber-300 font-semibold flex items-center gap-1 shadow-sm">👑 Chủ phòng</span>`
+      : `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-[#3c4043] bg-white/5 text-slate-300">Thành viên</span>`;
+
     const avatarCircle = info.avatar
       ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
       : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10" style="background-color: ${peerColor.bg}; color: ${peerColor.text};">${initials}</div>`;
 
+    const hostActionsHtml = isCurrentHost
+      ? `
+        <div class="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition duration-150 z-20">
+          <button onclick="hostMuteMember('${peerId}')" title="Tắt mic thành viên này" class="w-8 h-8 rounded-full bg-black/70 hover:bg-amber-600 text-amber-300 hover:text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
+            <i class="fa-solid fa-microphone-slash"></i>
+          </button>
+          <button onclick="hostKickMember('${peerId}', '${info.name}')" title="Kích khỏi phòng" class="w-8 h-8 rounded-full bg-black/70 hover:bg-rose-600 text-rose-300 hover:text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
+            <i class="fa-solid fa-user-xmark"></i>
+          </button>
+        </div>
+      `
+      : '';
+
     if (!tile) {
       tile = document.createElement('div');
-      tile.className = 'tile group';
+      tile.className = 'tile group relative';
       tile.id = `peer-tile-${peerId}`;
       tile.innerHTML = `
         <video autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
+        ${hostActionsHtml}
+
         <div class="peer-avatar flex flex-col items-center justify-center gap-2">
           ${avatarCircle}
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="px-2 py-0.5 rounded font-mono text-[10px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${info.role || 'Thành viên'}</span>
+          <div class="peer-role-badge flex items-center gap-1.5 text-xs">
+            ${roleBadgeHtml}
           </div>
         </div>
 
@@ -183,6 +205,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else {
       const nameEl = tile.querySelector('.peer-name');
       if (nameEl) nameEl.innerText = info.name;
+      const roleBadgeEl = tile.querySelector('.peer-role-badge');
+      if (roleBadgeEl) roleBadgeEl.innerHTML = roleBadgeHtml;
     }
 
     if (stream) {
@@ -229,7 +253,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Socket: User Metadata & Speaking/Camera Synchronization
   socket.on('room-joined', (data) => {
-    const { yourId, peers, advisorHistory } = data;
+    const { yourId, isHost, hostId, peers, advisorHistory } = data;
+    isCurrentHost = !!isHost;
+    currentHostId = hostId;
+
+    // Update local user tag with Host badge
+    if (localUserTagEl) {
+      const hostPill = isCurrentHost
+        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-700/60 text-slate-300 border border-slate-600/40">Thành viên</span>';
+      localUserTagEl.innerHTML = `<span class="font-medium">${userName} (Bạn)</span> ${hostPill}`;
+    }
+
     if (peers) {
       peers.forEach(p => {
         peerMetadata.set(p.id, p);
@@ -248,6 +283,48 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
       }, 100);
     }
+  });
+
+  // Host Action: You were remotely muted by the Host
+  socket.on('force-mute', () => {
+    if (webrtc) webrtc.setMic(false);
+    const micBtn = document.getElementById('btnMicToggle');
+    if (micBtn) {
+      micBtn.classList.remove('bg-[#3c4043]');
+      micBtn.classList.add('bg-rose-600', 'text-white');
+      const icon = micBtn.querySelector('i');
+      if (icon) icon.className = 'fa-solid fa-microphone-slash text-base';
+    }
+    const tileMic = document.getElementById('tileMicIcon');
+    if (tileMic) tileMic.className = 'fa-solid fa-microphone-slash text-[10px] text-rose-400 ml-1';
+    alert('🔇 Bạn đã bị Chủ phòng tắt mic.');
+  });
+
+  // Host Action: You were kicked by the Host
+  socket.on('force-kicked', ({ reason }) => {
+    alert(reason || '⚠️ Bạn đã bị Chủ phòng mời ra khỏi cuộc họp.');
+    window.location.href = '/';
+  });
+
+  // Host transfer notification
+  socket.on('host-changed', ({ hostId, hostName }) => {
+    currentHostId = hostId;
+    isCurrentHost = (socket.id === hostId);
+    if (localUserTagEl) {
+      const hostPill = isCurrentHost
+        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-700/60 text-slate-300 border border-slate-600/40">Thành viên</span>';
+      localUserTagEl.innerHTML = `<span class="font-medium">${userName} (Bạn)</span> ${hostPill}`;
+    }
+
+    peerMetadata.forEach((info, pid) => {
+      info.isHost = (pid === hostId);
+      info.role = info.isHost ? 'Chủ phòng' : 'Thành viên';
+      ensurePeerTile(pid, null);
+    });
+
+    updateMembersList();
+    alert(`👑 Quyền Chủ phòng đã được chuyển giao cho ${isCurrentHost ? 'bạn' : hostName}.`);
   });
 
   socket.on('peer-joined', (peer) => {
@@ -303,7 +380,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Join Room
-  socket.emit('join-room', { roomId, userName, userRole, userAvatar });
+  socket.emit('join-room', { roomId, userName, userAvatar });
   updateMembersList();
 
   // 6. Header Clock
@@ -620,7 +697,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       message: msg,
       senderName: userName,
       senderAvatar: userAvatar,
-      senderRole: userRole
+      senderRole: isCurrentHost ? 'Chủ phòng' : 'Thành viên'
     });
     input.value = '';
     input.focus();
@@ -659,7 +736,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     container.scrollTop = container.scrollHeight;
   });
 
-  // Members list synchronization
+  // Members list synchronization with Host Powers
   function updateMembersList() {
     const container = document.getElementById('membersListContainer');
     const countBadge = document.getElementById('memberCountBadge');
@@ -669,16 +746,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     allMembers.push({
       id: socket.id || 'me',
       name: `${userName}`,
-      role: userRole,
+      role: isCurrentHost ? 'Chủ phòng' : 'Thành viên',
+      isHost: isCurrentHost,
       avatar: userAvatar,
       isMe: true
     });
 
     peerMetadata.forEach((info, pid) => {
+      const isPeerHost = (pid === currentHostId) || (info && !!info.isHost);
       allMembers.push({
         id: pid,
         name: info.name,
-        role: info.role,
+        role: isPeerHost ? 'Chủ phòng' : 'Thành viên',
+        isHost: isPeerHost,
         avatar: info.avatar,
         isMe: false
       });
@@ -692,6 +772,24 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? `<img src="${m.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0">`
         : `<div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${memberColor.bg}; color: ${memberColor.text};">${getInitials(m.name)}</div>`;
 
+      const roleBadge = m.isHost
+        ? '<span class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        : '<span class="text-[10px] text-slate-400 font-mono">Thành viên</span>';
+
+      // Host control actions for remote members
+      const hostActions = (isCurrentHost && !m.isMe)
+        ? `
+          <div class="flex items-center gap-1">
+            <button onclick="hostMuteMember('${m.id}')" title="Tắt mic thành viên" class="p-1.5 rounded-lg hover:bg-amber-500/20 text-slate-400 hover:text-amber-400 transition text-xs">
+              <i class="fa-solid fa-microphone-slash"></i>
+            </button>
+            <button onclick="hostKickMember('${m.id}', '${m.name}')" title="Mời ra khỏi phòng" class="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition text-xs">
+              <i class="fa-solid fa-user-xmark"></i>
+            </button>
+          </div>
+        `
+        : '';
+
       return `
         <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#3c4043] bg-[#292a2d]/60 text-xs">
           <div class="flex items-center gap-2.5 overflow-hidden">
@@ -701,16 +799,34 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <span>${m.name}</span>
                 ${m.isMe ? '<span class="text-[9px] px-1 py-0.2 rounded bg-blue-500/20 text-[#a8c7fa]">Bạn</span>' : ''}
               </div>
-              <div class="text-[10px] text-slate-400 font-mono">${m.role || 'Thành viên'}</div>
+              <div class="mt-0.5">${roleBadge}</div>
             </div>
           </div>
-          <div class="flex items-center gap-2 text-slate-400 shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
+            ${hostActions}
             <span class="w-2 h-2 rounded-full bg-emerald-400" title="Trực tuyến"></span>
           </div>
         </div>
       `;
     }).join('');
   }
+
+  // Global Host Actions
+  window.hostMuteMember = function(targetId) {
+    if (!isCurrentHost) return alert('Chỉ Chủ phòng mới có quyền tắt mic thành viên.');
+    const info = peerMetadata.get(targetId);
+    const targetName = info ? info.name : 'thành viên';
+    if (confirm(`Bạn có chắc muốn tắt mic của ${targetName}?`)) {
+      socket.emit('host-mute-peer', { roomId, targetId });
+    }
+  };
+
+  window.hostKickMember = function(targetId, targetName) {
+    if (!isCurrentHost) return alert('Chỉ Chủ phòng mới có quyền kích thành viên.');
+    if (confirm(`⚠️ Bạn có chắc chắn muốn mời "${targetName || 'thành viên này'}" ra khỏi phòng họp?`)) {
+      socket.emit('host-kick-peer', { roomId, targetId });
+    }
+  };
 
   // 10. AI Actions Trigger Binding
   window.runAutoDecompose = async function() {
@@ -852,7 +968,7 @@ diff --git a/config/db.js b/config/db.js
       message: question,
       senderName: userName,
       senderAvatar: userAvatar,
-      senderRole: userRole
+      senderRole: isCurrentHost ? 'Chủ phòng' : 'Thành viên'
     });
   };
 

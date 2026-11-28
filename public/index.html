@@ -70,8 +70,7 @@
             <div id="headerAvatarBox" class="w-7 h-7 rounded-full bg-[#1a73e8] text-white flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 shadow-sm">
               <span id="headerAvatarInitials">SL</span>
             </div>
-            <span id="headerUserName" class="font-medium text-slate-200 max-w-[120px] truncate">Sơn Lê</span>
-            <span class="text-[10px] text-slate-400 font-mono" id="headerUserRole">(Leader)</span>
+            <span id="headerUserName" class="font-medium text-slate-200 max-w-[140px] truncate">Sơn Lê</span>
             <i class="fa-solid fa-caret-down text-[10px] text-slate-400"></i>
           </button>
 
@@ -196,19 +195,6 @@
                 </div>
               </div>
               <button onclick="openAuthModal('login')" class="text-xs text-[#8ab4f8] hover:underline">Đổi tài khoản</button>
-            </div>
-
-            <div class="flex items-center gap-2 pt-1 border-t border-[#3c4043] text-xs">
-              <label class="text-slate-400 shrink-0 text-[11px]">Vai trò trong đồ án:</label>
-              <select id="selectUserRole" class="flex-1 px-2.5 py-1 rounded-lg border border-[#3c4043] bg-[#1f1f1f] text-white text-xs focus:outline-none focus:border-[#8ab4f8] cursor-pointer">
-                <option value="Team Leader">⭐ Trưởng nhóm (Team Leader)</option>
-                <option value="Backend Dev">⚙️ Backend Developer</option>
-                <option value="Frontend Dev">🎨 Frontend Developer</option>
-                <option value="Fullstack Dev">🚀 Fullstack Developer</option>
-                <option value="Database Architect">🗄️ CSDL & Cloud</option>
-                <option value="UI/UX Designer">✨ Thiết kế UI/UX</option>
-                <option value="Tester QA">🧪 Kiểm thử viên (Tester QA)</option>
-              </select>
             </div>
           </div>
         </div>
@@ -430,19 +416,6 @@
             <input type="email" id="regEmail" required placeholder="name@teamup.io" 
               class="w-full bg-transparent text-white focus:outline-none">
           </div>
-        </div>
-
-        <div>
-          <label class="block font-medium mb-1 text-slate-300">Vai trò trong đồ án:</label>
-          <select id="regRole" class="w-full px-3 py-2 rounded-lg border text-white focus:outline-none cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <option value="Team Leader">⭐ Trưởng nhóm (Team Leader)</option>
-            <option value="Backend Dev">⚙️ Backend Developer</option>
-            <option value="Frontend Dev" selected>🎨 Frontend Developer</option>
-            <option value="Fullstack Dev">🚀 Fullstack Developer</option>
-            <option value="Database Architect">🗄️ CSDL & Cloud</option>
-            <option value="UI/UX Designer">✨ Thiết kế UI/UX</option>
-            <option value="Tester QA">🧪 Kiểm thử viên (Tester QA)</option>
-          </select>
         </div>
 
         <div>
@@ -699,10 +672,8 @@
         const idName = document.getElementById('identityUserName');
         const idEmail = document.getElementById('identityUserEmail');
         const idAvatarBox = document.getElementById('identityAvatarBox');
-        const selectRole = document.getElementById('selectUserRole');
         if (idName) idName.innerText = user.name;
         if (idEmail) idEmail.innerText = user.email;
-        if (selectRole && user.role) selectRole.value = user.role;
         renderAvatarElement(idAvatarBox, user, 'w-full h-full', 'text-sm');
 
         // Green Room Video Fallback Avatar
@@ -715,14 +686,6 @@
         }
       }
     }
-
-    document.getElementById('selectUserRole')?.addEventListener('change', (e) => {
-      const user = getStoredAuthUser();
-      if (user) {
-        user.role = e.target.value;
-        setAuthUser(user, localStorage.getItem('teamup_token'));
-      }
-    });
 
     // 3. Gated Action Protections
     function checkGatedAuth() {
@@ -1191,7 +1154,7 @@
       if (!checkGatedAuth()) return;
       const code = generateCode();
       const u = getStoredAuthUser();
-      window.location.href = `/room?room=${encodeURIComponent(code)}&name=${encodeURIComponent(u.name)}&role=${encodeURIComponent(u.role)}`;
+      window.location.href = `/room?room=${encodeURIComponent(code)}&name=${encodeURIComponent(u.name)}`;
     }
 
     function createMeetingForLater() {
@@ -1225,7 +1188,7 @@
       }
 
       const u = getStoredAuthUser();
-      window.location.href = `/room?room=${encodeURIComponent(val)}&name=${encodeURIComponent(u.name)}&role=${encodeURIComponent(u.role)}`;
+      window.location.href = `/room?room=${encodeURIComponent(val)}&name=${encodeURIComponent(u.name)}`;
     }
 
     document.getElementById('inputMeetingCode')?.addEventListener('keydown', (e) => {

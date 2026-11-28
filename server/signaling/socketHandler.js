@@ -23,6 +23,8 @@ module.exports = function setupSignaling(io) {
 
       if (!rooms.has(roomId)) {
         rooms.set(roomId, {
+          hostId: socket.id,
+          hostName: userName || 'Chủ phòng',
           members: new Map(),
           tasks: [],
           advisorHistory: [],
@@ -37,10 +39,20 @@ module.exports = function setupSignaling(io) {
         room.cleanupTimer = null;
       }
 
+      // If room has no active host (e.g. initial host refreshed or left):
+      if (!room.hostId || !room.members.has(room.hostId)) {
+        room.hostId = socket.id;
+        room.hostName = userName || 'Chủ phòng';
+      }
+
+      const isHost = (socket.id === room.hostId);
+      const role = isHost ? 'Chủ phòng' : 'Thành viên';
+
       const memberInfo = {
         id: socket.id,
         name: userName || 'Thành viên mới',
-        role: userRole || 'Developer',
+        isHost,
+        role,
         avatar: userAvatar || '',
         isCamOn: false,
         isMicOn: true,
@@ -57,6 +69,8 @@ module.exports = function setupSignaling(io) {
       socket.emit('room-joined', {
         roomId,
         yourId: socket.id,
+        isHost,
+        hostId: room.hostId,
         peers: existingPeers,
         tasks: room.tasks,
         deadline: room.deadline || 'Hạn nộp: Còn 5 ngày',
@@ -67,7 +81,7 @@ module.exports = function setupSignaling(io) {
       // 2. Broadcast to all existing peers in room that a new peer joined
       socket.to(roomId).emit('peer-joined', memberInfo);
 
-      console.log(`[Room ${roomId}] User ${memberInfo.name} (${socket.id}) joined. Total: ${room.members.size}`);
+      console.log(`[Room ${roomId}] User ${memberInfo.name} (${socket.id}) joined as ${role}. Total: ${room.members.size}`);
     });
 
     // Relay WebRTC signaling messages (SDP Offer, SDP Answer, ICE Candidate)
@@ -262,6 +276,44 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
       }
     });
 
+    // Host Action: Mute a member's microphone remotely
+    socket.on('host-mute-peer', ({ roomId: rawRoomId, targetId }) => {
+      const roomId = cleanRoomId(rawRoomId);
+      const room = rooms.get(roomId);
+      if (!room || room.hostId !== socket.id) return; // Only host has permission
+
+      const targetMember = room.members.get(targetId);
+      if (targetMember) {
+        targetMember.isMicOn = false;
+        io.to(targetId).emit('force-mute');
+        io.in(roomId).emit('peer-mic-state', {
+          peerId: targetId,
+          isMicOn: false
+        });
+        console.log(`[Room ${roomId}] Host muted user ${targetMember.name} (${targetId})`);
+      }
+    });
+
+    // Host Action: Kick a member from the room
+    socket.on('host-kick-peer', ({ roomId: rawRoomId, targetId }) => {
+      const roomId = cleanRoomId(rawRoomId);
+      const room = rooms.get(roomId);
+      if (!room || room.hostId !== socket.id) return; // Only host has permission
+
+      const targetMember = room.members.get(targetId);
+      if (targetMember) {
+        console.log(`[Room ${roomId}] Host kicked user ${targetMember.name} (${targetId})`);
+        io.to(targetId).emit('force-kicked', {
+          reason: 'Bạn đã bị Chủ phòng mời ra khỏi cuộc họp.'
+        });
+        room.members.delete(targetId);
+        socket.to(roomId).emit('peer-left', {
+          peerId: targetId,
+          name: targetMember.name
+        });
+      }
+    });
+
     // Clear Advisor Live Chat History
     socket.on('clear-advisor-chat', ({ roomId: rawRoomId }) => {
       const roomId = cleanRoomId(rawRoomId);
@@ -277,6 +329,21 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           const room = rooms.get(roomId);
           const memberInfo = room.members.get(socket.id);
           room.members.delete(socket.id);
+
+          // If the departing user was the host, pass host to the next member
+          if (room.hostId === socket.id && room.members.size > 0) {
+            const nextHost = room.members.values().next().value;
+            if (nextHost) {
+              room.hostId = nextHost.id;
+              nextHost.isHost = true;
+              nextHost.role = 'Chủ phòng';
+              io.in(roomId).emit('host-changed', {
+                hostId: nextHost.id,
+                hostName: nextHost.name
+              });
+              console.log(`[Room ${roomId}] Host transferred to ${nextHost.name} (${nextHost.id})`);
+            }
+          }
 
           socket.to(roomId).emit('peer-left', {
             peerId: socket.id,
