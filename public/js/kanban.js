@@ -65,6 +65,18 @@ class KanbanBoard {
     if (!this.container) return;
     this.container.innerHTML = '';
 
+    // Update Header Sprint Progress Tracker
+    const total = this.tasks.length;
+    const done = this.tasks.filter(t => t.status === 'DONE').length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    const ratioEl = document.getElementById('sprintTaskRatio');
+    const barEl = document.getElementById('sprintProgressBar');
+    const pctEl = document.getElementById('sprintPercentText');
+    if (ratioEl) ratioEl.innerText = `${done}/${total}`;
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (pctEl) pctEl.innerText = `${pct}%`;
+
     const badge = document.getElementById('kanbanCountBadge');
     if (badge) {
       badge.innerText = `${this.tasks.length} thẻ`;

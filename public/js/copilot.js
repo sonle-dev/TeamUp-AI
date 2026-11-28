@@ -66,6 +66,23 @@ class CopilotEngine {
     }
     return data;
   }
+
+  async askAdvisor(question, projectContext = '') {
+    const apiKey = this.getApiKey();
+    const model = this.getModel();
+
+    const response = await fetch(`${this.apiUrl}/advisor`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, projectContext, apiKey, model })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'Lỗi tham mưu kỹ thuật AI.');
+    }
+    return data.answer;
+  }
 }
 
 window.CopilotEngine = CopilotEngine;

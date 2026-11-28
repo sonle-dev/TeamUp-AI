@@ -239,60 +239,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, 1000);
 
-  // 7. Synchronized Pomodoro Focus
-  let pomoSeconds = 25 * 60;
-  let isPomoRunning = false;
-  let pomoInterval = null;
+  // 7. Sprint Deadline & Progress Tracker (Lựa chọn 2)
+  const savedDeadline = localStorage.getItem(`teamup_deadline_${roomId}`) || 'Hạn nộp: Còn 5 ngày';
+  const deadlineTextEl = document.getElementById('sprintDeadlineText');
+  if (deadlineTextEl) deadlineTextEl.innerText = savedDeadline;
 
-  const pomoTimerEl = document.getElementById('pomoTimer');
-  const btnPomoToggle = document.getElementById('btnPomoToggle');
-
-  function updatePomoDisplay() {
-    const m = Math.floor(pomoSeconds / 60).toString().padStart(2, '0');
-    const s = (pomoSeconds % 60).toString().padStart(2, '0');
-    if (pomoTimerEl) pomoTimerEl.innerText = `${m}:${s}`;
-  }
-
-  window.togglePomodoro = function() {
-    if (!isPomoRunning) {
-      isPomoRunning = true;
-      if (btnPomoToggle) btnPomoToggle.innerText = 'Dừng';
-      socket.emit('sync-pomodoro', { roomId, action: 'start', seconds: pomoSeconds, isRunning: true });
-      startPomoInterval();
-    } else {
-      isPomoRunning = false;
-      if (btnPomoToggle) btnPomoToggle.innerText = 'Tiếp tục';
-      clearInterval(pomoInterval);
-      socket.emit('sync-pomodoro', { roomId, action: 'pause', seconds: pomoSeconds, isRunning: false });
+  window.promptSprintDeadline = function() {
+    const current = deadlineTextEl ? deadlineTextEl.innerText : 'Hạn nộp: Còn 5 ngày';
+    const val = prompt('Cập nhật hạn nộp hoặc mục tiêu Sprint của nhóm:', current);
+    if (val && val.trim()) {
+      const formatted = val.trim().startsWith('Hạn nộp:') ? val.trim() : `Hạn nộp: ${val.trim()}`;
+      if (deadlineTextEl) deadlineTextEl.innerText = formatted;
+      localStorage.setItem(`teamup_deadline_${roomId}`, formatted);
+      socket.emit('sync-deadline', { roomId, deadline: formatted });
     }
   };
 
-  function startPomoInterval() {
-    clearInterval(pomoInterval);
-    pomoInterval = setInterval(() => {
-      pomoSeconds--;
-      updatePomoDisplay();
-      if (pomoSeconds <= 0) {
-        clearInterval(pomoInterval);
-        isPomoRunning = false;
-        pomoSeconds = 25 * 60;
-        updatePomoDisplay();
-        if (btnPomoToggle) btnPomoToggle.innerText = 'Bắt đầu';
-        alert('🎉 Chúc mừng! Đã hoàn thành phiên tập trung Pomodoro 25 phút.');
-      }
-    }, 1000);
-  }
+  socket.on('deadline-updated', ({ deadline }) => {
+    if (deadline && deadlineTextEl) {
+      deadlineTextEl.innerText = deadline;
+      localStorage.setItem(`teamup_deadline_${roomId}`, deadline);
+    }
+  });
 
-  socket.on('pomodoro-updated', ({ action, seconds, isRunning }) => {
-    pomoSeconds = seconds;
-    isPomoRunning = isRunning;
-    updatePomoDisplay();
-    if (isRunning) {
-      if (btnPomoToggle) btnPomoToggle.innerText = 'Dừng';
-      startPomoInterval();
-    } else {
-      if (btnPomoToggle) btnPomoToggle.innerText = 'Tiếp tục';
-      clearInterval(pomoInterval);
+  // Backward compatibility / optional sync
+  socket.on('room-joined', (data) => {
+    if (data.deadline && deadlineTextEl) {
+      deadlineTextEl.innerText = data.deadline;
+      localStorage.setItem(`teamup_deadline_${roomId}`, data.deadline);
     }
   });
 
@@ -650,6 +624,80 @@ Author: minh_dev <minh@teamup.io>
 diff --git a/config/db.js b/config/db.js
 + const DB_URI = "mongodb+srv://admin:SuperSecretPass123@cluster0.abc.mongodb.net/gym_db";
 + const STRIPE_KEY = "sk_live_51M0abcdef1234567890XYZ";`;
+  };
+
+  // 12. AI Architecture & Capstone Advisor (Lựa chọn 3)
+  window.quickAskAdvisor = function(promptText) {
+    const input = document.getElementById('advisorInput');
+    if (input) input.value = promptText;
+    submitAdvisorQuestion();
+  };
+
+  window.submitAdvisorQuestion = async function() {
+    const input = document.getElementById('advisorInput');
+    const question = input ? input.value.trim() : '';
+    if (!question) {
+      alert('Vui lòng nhập câu hỏi tư vấn kỹ thuật hoặc chọn câu hỏi gợi ý.');
+      if (input) input.focus();
+      return;
+    }
+
+    const btn = document.getElementById('btnAskAdvisor');
+    const defaultView = document.getElementById('advisorDefaultView');
+    const resultBox = document.getElementById('advisorResultBox');
+    const answerEl = document.getElementById('advisorAnswerText');
+
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>Đang phân tích...</span>`;
+      btn.disabled = true;
+    }
+
+    // Get current project context from Kanban syllabus if available
+    const syllabusInput = document.getElementById('taskInputText');
+    const context = syllabusInput ? syllabusInput.value.trim() : '';
+
+    try {
+      if (defaultView) defaultView.classList.add('hidden');
+      if (resultBox) resultBox.classList.remove('hidden');
+      if (answerEl) {
+        answerEl.innerHTML = `<div class="flex items-center gap-2 text-slate-400 py-3"><i class="fa-solid fa-circle-notch fa-spin text-[#8ab4f8]"></i> Gemini 3.1 đang tổng hợp giải pháp kỹ thuật tối ưu cho nhóm...</div>`;
+      }
+
+      const answer = await copilot.askAdvisor(question, context);
+      if (answerEl) {
+        answerEl.innerText = answer;
+      }
+    } catch (err) {
+      if (answerEl) {
+        answerEl.innerHTML = `<div class="text-rose-400 p-2">⚠️ Lỗi: ${err.message || 'Không thể kết nối đến Gemini AI.'}</div>`;
+      }
+    } finally {
+      if (btn) {
+        btn.innerHTML = origBtnHtml;
+        btn.disabled = false;
+      }
+    }
+  };
+
+  window.copyAdvisorAnswer = function() {
+    const answerEl = document.getElementById('advisorAnswerText');
+    if (answerEl && answerEl.innerText) {
+      navigator.clipboard.writeText(answerEl.innerText);
+      alert('✅ Đã sao chép giải pháp của Cố Vấn AI vào bộ nhớ tạm.');
+    }
+  };
+
+  window.resetAdvisorView = function() {
+    const defaultView = document.getElementById('advisorDefaultView');
+    const resultBox = document.getElementById('advisorResultBox');
+    const input = document.getElementById('advisorInput');
+    if (defaultView) defaultView.classList.remove('hidden');
+    if (resultBox) resultBox.classList.add('hidden');
+    if (input) {
+      input.value = '';
+      input.focus();
+    }
   };
 
   window.copyMeetingLink = function() {

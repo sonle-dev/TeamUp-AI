@@ -130,4 +130,101 @@ ${diff}`;
   }
 });
 
+// 4. AI Architecture & Capstone Advisor (Lựa chọn 3)
+router.post('/advisor', async (req, res) => {
+  try {
+    const { question, projectContext, apiKey, model } = req.body;
+    if (!question || !question.trim()) {
+      return res.status(400).json({ error: 'Nội dung câu hỏi tư vấn không được để trống.' });
+    }
+
+    const key = apiKey || process.env.GEMINI_API_KEY;
+
+    if (!key) {
+      // Smart senior advisor fallback when API key is not configured in environment
+      const q = question.toLowerCase();
+      let demoAdvice = '';
+      if (q.includes('csdl') || q.includes('database') || q.includes('bảng') || q.includes('schema') || q.includes('erd')) {
+        demoAdvice = `🏛️ KIẾN TRÚC CƠ SỞ DỮ LIỆU ĐỀ XUẤT (DATABASE SCHEMA / ERD)
+
+1. Bảng Users (Tài khoản người dùng):
+• id (UUID, Primary Key)
+• email (VARCHAR 255, Unique, Indexed)
+• full_name (VARCHAR 100)
+• avatar_url (TEXT)
+• role (ENUM: ADMIN, MENTOR, STUDENT)
+• created_at (TIMESTAMP)
+
+2. Bảng Projects (Đề tài đồ án):
+• id (UUID, Primary Key)
+• title (VARCHAR 255)
+• description (TEXT)
+• deadline (DATE)
+• status (ENUM: PLANNING, IN_PROGRESS, REVIEW, COMPLETED)
+• leader_id (FK -> Users.id)
+
+3. Bảng Tasks (Nhiệm vụ Kanban):
+• id (UUID, Primary Key)
+• project_id (FK -> Projects.id)
+• title (VARCHAR 255)
+• assignee_id (FK -> Users.id)
+• status (ENUM: TODO, IN_PROGRESS, DONE)
+• priority (ENUM: LOW, MEDIUM, HIGH)
+
+💡 Lời khuyên Senior: Đánh index ở các cột khóa ngoại (project_id, assignee_id) và cột status để tối ưu thời gian render bảng Kanban real-time.`;
+      } else if (q.includes('stack') || q.includes('công nghệ') || q.includes('so sánh') || q.includes('chọn')) {
+        demoAdvice = `⚖️ SO SÁNH & ĐỀ XUẤT TECH STACK PHÙ HỢP CHO ĐỒ ÁN
+
+• Frontend: ReactJS / Next.js + TailwindCSS
+  - Ưu điểm: Hệ sinh thái phong phú nhất, cộng đồng lớn, dễ tìm template và tài liệu.
+  - Nhược điểm: Cần nắm vững component lifecycle và hooks.
+
+• Backend: Node.js (Express / NestJS) hoặc FastAPI (Python)
+  - Đề xuất: Chọn Node.js (Express + Socket.io) nếu dự án cần tính năng real-time như Chat/Video/Kanban. Chọn FastAPI nếu đề tài tập trung vào xử lý AI/Machine Learning.
+
+• Database: PostgreSQL (với Prisma ORM) hoặc MongoDB
+  - Đề xuất chốt: Chọn PostgreSQL nếu dữ liệu có tính toàn vẹn và quan hệ chặt chẽ (Users, Roles, Tasks). Chọn MongoDB nếu schema biến động liên tục.`;
+      } else {
+        demoAdvice = `📋 DÀN Ý BÁO CÁO ĐỒ ÁN TỐT NGHIỆP CHUẨN (GVHD & HỘI ĐỒNG BẢO VỆ)
+
+• Chương 1: Tổng quan đề tài & Tính cấp thiết
+  - Giới thiệu bối cảnh, bài toán cần giải quyết, mục tiêu và phạm vi ứng dụng.
+
+• Chương 2: Khảo sát hiện trạng & Cơ sở lý thuyết
+  - Đánh giá các ứng dụng hiện có trên thị trường.
+  - Tìm hiểu các công nghệ cốt lõi (WebRTC, WebSocket, AI Gemini, Cloud Deploy).
+
+• Chương 3: Phân tích & Thiết kế hệ thống
+  - Sơ đồ ca sử dụng (Use Case Diagram).
+  - Thiết kế kiến trúc tổng thể & Sơ đồ CSDL quan hệ (ERD).
+
+• Chương 4: Cài đặt, Hiện thực hóa & Kiểm thử
+  - Giao diện người dùng thực tế và các chức năng chính.
+  - Kịch bản kiểm thử (Test Cases) và kết quả chạy thử nghiệm.
+
+• Chương 5: Kết luận & Hướng phát triển
+  - Các kết quả đã đạt được, hạn chế còn tồn đọng và kế hoạch nâng cấp.
+
+💡 Mẹo bảo vệ: Khi thuyết trình trước hội đồng, dành 70% thời lượng cho Live Demo hệ thống thực tế!`;
+      }
+      return res.json({ success: true, answer: demoAdvice });
+    }
+
+    const prompt = `Bạn là Senior Tech Lead & Cố Vấn Đồ Án Kỹ Thuật của TeamUp AI trong phòng họp nhóm sinh viên/developer.
+Hãy trả lời câu hỏi tư vấn kỹ thuật dưới đây thật rõ ràng, thực tế, đúng trọng tâm và dễ áp dụng vào đồ án:
+- Nếu hỏi về CSDL/Database: Hãy đưa ra danh sách các bảng chính (table), các trường quan trọng (fields) và quan hệ 1-N, N-N.
+- Nếu hỏi so sánh công nghệ (Tech Stack): Hãy so sánh ưu/nhược điểm ngắn gọn và đưa ra lời khuyên chốt nên chọn cái nào phù hợp nhất cho đồ án sinh viên.
+- Nếu hỏi về kiến trúc hệ thống: Vẽ sơ đồ luồng dữ liệu dạng text/bullet points dễ hiểu.
+- Định dạng: Trình bày Markdown sạch sẽ, có icon trực quan, giải thích dễ hiểu.
+
+Bối cảnh: ${projectContext || 'Đồ án công nghệ thông tin nhóm sinh viên'}
+Câu hỏi của nhóm: ${question}`;
+
+    const answer = await callGeminiApi({ prompt, apiKey: key, model, isJson: false });
+    res.json({ success: true, answer });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 module.exports = router;

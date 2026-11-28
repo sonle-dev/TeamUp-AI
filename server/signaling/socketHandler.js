@@ -44,6 +44,7 @@ module.exports = function setupSignaling(io) {
         yourId: socket.id,
         peers: existingPeers,
         tasks: room.tasks,
+        deadline: room.deadline || 'Hạn nộp: Còn 5 ngày',
         pomoState: room.pomoState
       });
 
@@ -59,6 +60,15 @@ module.exports = function setupSignaling(io) {
         senderId: socket.id,
         signalData
       });
+    });
+
+    // Synchronize Sprint Deadline across the room (Lựa chọn 2)
+    socket.on('sync-deadline', ({ roomId, deadline }) => {
+      const room = rooms.get(roomId);
+      if (room) {
+        room.deadline = deadline;
+        socket.to(roomId).emit('deadline-updated', { deadline, by: socket.id });
+      }
     });
 
     // Synchronize Pomodoro Timer across the room
