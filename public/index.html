@@ -924,7 +924,15 @@
     // Listen for OAuth message from Google popup window
     window.addEventListener('message', async (event) => {
       if (event.origin !== window.location.origin) return;
-      if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS') {
+      if (event.data && event.data.type === 'GOOGLE_OAUTH_SUCCESS' && event.data.data) {
+        const { user, token } = event.data.data;
+        if (user && token) {
+          setAuthUser(user, token);
+          closeAuthModal();
+          closeGoogleChooser();
+        }
+      }
+      if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS' && event.data.payload) {
         const { name, email, picture } = event.data.payload;
         await execGoogleAuth(name, email, picture);
       }
