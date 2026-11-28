@@ -120,6 +120,21 @@ module.exports = function setupSignaling(io) {
       });
     });
 
+    // In-call Chat Message Broadcast
+    socket.on('send-chat', ({ roomId, message, senderName, senderAvatar, senderRole }) => {
+      if (!message || !message.trim()) return;
+      const chatItem = {
+        id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        senderId: socket.id,
+        senderName: senderName || 'Thành viên',
+        senderAvatar: senderAvatar || '',
+        senderRole: senderRole || 'Thành viên',
+        message: message.trim(),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      io.in(roomId).emit('chat-received', chatItem);
+    });
+
     // User leaves / disconnects
     socket.on('disconnecting', () => {
       for (const roomId of socket.rooms) {

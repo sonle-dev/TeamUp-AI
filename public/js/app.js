@@ -165,6 +165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         remoteTiles.delete(peerId);
       }
       peerMetadata.delete(peerId);
+      updateMembersList();
     }
   };
 
@@ -176,10 +177,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Socket: User Metadata & Speaking/Camera Synchronization
   socket.on('room-joined', ({ yourId, peers }) => {
     peers.forEach(p => peerMetadata.set(p.id, p));
+    updateMembersList();
   });
 
   socket.on('peer-joined', (peer) => {
     peerMetadata.set(peer.id, peer);
+    updateMembersList();
   });
 
   // Real-Time Active Speaker Visual Indicator
@@ -224,6 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Join Room
   socket.emit('join-room', { roomId, userName, userRole, userAvatar });
+  updateMembersList();
 
   // 6. Header Clock
   setInterval(() => {
@@ -379,25 +383,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderReaction(emoji);
   });
 
-  // 9. Side Panel Drawer & Tabs
+  // 9. Side Panel Drawer & Tabs (Kanban / In-call Chat / Members)
   let sidePanelOpen = true;
+  let currentActiveTab = 'kanban';
+
   window.toggleSidePanel = function() {
     sidePanelOpen = !sidePanelOpen;
     const panel = document.getElementById('sidePanel');
-    const btn = document.getElementById('btnSidePanelToggle');
     if (panel) {
       if (sidePanelOpen) {
         panel.classList.remove('hidden');
-        if (btn) btn.classList.add('accent');
       } else {
         panel.classList.add('hidden');
-        if (btn) btn.classList.remove('accent');
       }
     }
+    updateSidePanelButtonStates();
   };
 
+  window.openSideTab = function(tab) {
+    const panel = document.getElementById('sidePanel');
+    if (panel) {
+      if (!sidePanelOpen || currentActiveTab !== tab) {
+        panel.classList.remove('hidden');
+        sidePanelOpen = true;
+      } else {
+        panel.classList.add('hidden');
+        sidePanelOpen = false;
+      }
+    }
+    setSideTab(tab);
+    updateSidePanelButtonStates();
+  };
+
+  function updateSidePanelButtonStates() {
+    const btnKanban = document.getElementById('btnKanbanToggle');
+    const btnChat = document.getElementById('btnChatToggle');
+    const btnMembers = document.getElementById('btnMembersToggle');
+    [btnKanban, btnChat, btnMembers].forEach(b => b?.classList.remove('accent'));
+    if (sidePanelOpen) {
+      if (currentActiveTab === 'kanban') btnKanban?.classList.add('accent');
+      if (currentActiveTab === 'chat') btnChat?.classList.add('accent');
+      if (currentActiveTab === 'members') btnMembers?.classList.add('accent');
+    }
+  }
+
   window.setSideTab = function(tab) {
-    ['kanban', 'sos', 'git'].forEach(t => {
+    currentActiveTab = tab;
+    ['kanban', 'chat', 'members'].forEach(t => {
       const panel = document.getElementById(`panel-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
       if (panel && btn) {
@@ -410,7 +442,109 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       }
     });
+    if (tab === 'members') updateMembersList();
+    updateSidePanelButtonStates();
   };
+
+  // Chat message send & receive
+  window.sendChatMessage = function() {
+    const input = document.getElementById('chatInputText');
+    const msg = input ? input.value.trim() : '';
+    if (!msg) return;
+    socket.emit('send-chat', {
+      roomId,
+      message: msg,
+      senderName: userName,
+      senderAvatar: userAvatar,
+      senderRole: userRole
+    });
+    input.value = '';
+    input.focus();
+  };
+
+  socket.on('chat-received', (item) => {
+    const container = document.getElementById('chatMessagesContainer');
+    if (!container) return;
+    const isMe = item.senderId === socket.id;
+    const msgEl = document.createElement('div');
+    msgEl.className = `flex gap-2.5 ${isMe ? 'flex-row-reverse' : ''} text-xs`;
+    
+    const avatarHtml = item.senderAvatar 
+      ? `<img src="${item.senderAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0">`
+      : `<div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">${getInitials(item.senderName)}</div>`;
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    msgEl.innerHTML = `
+      ${avatarHtml}
+      <div class="max-w-[78%] space-y-1">
+        <div class="flex items-center gap-1.5 ${isMe ? 'justify-end' : ''} text-[10px] text-slate-400">
+          <span class="font-semibold text-slate-200">${isMe ? 'Bạn' : item.senderName}</span>
+          <span>•</span>
+          <span>${item.timestamp}</span>
+        </div>
+        <div class="p-2.5 rounded-2xl ${isMe ? 'bg-[#1a73e8] text-white rounded-tr-none' : 'bg-[#303134] text-slate-100 rounded-tl-none'} break-words">
+          ${escapeHtml(item.message)}
+        </div>
+      </div>
+    `;
+    container.appendChild(msgEl);
+    container.scrollTop = container.scrollHeight;
+  });
+
+  // Members list synchronization
+  function updateMembersList() {
+    const container = document.getElementById('membersListContainer');
+    const countBadge = document.getElementById('memberCountBadge');
+    if (!container) return;
+
+    const allMembers = [];
+    allMembers.push({
+      id: socket.id || 'me',
+      name: `${userName}`,
+      role: userRole,
+      avatar: userAvatar,
+      isMe: true
+    });
+
+    peerMetadata.forEach((info, pid) => {
+      allMembers.push({
+        id: pid,
+        name: info.name,
+        role: info.role,
+        avatar: info.avatar,
+        isMe: false
+      });
+    });
+
+    if (countBadge) countBadge.innerText = `${allMembers.length} người`;
+
+    container.innerHTML = allMembers.map(m => {
+      const avatarHtml = m.avatar 
+        ? `<img src="${m.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0">`
+        : `<div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">${getInitials(m.name)}</div>`;
+
+      return `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#3c4043] bg-[#292a2d]/60 text-xs">
+          <div class="flex items-center gap-2.5 overflow-hidden">
+            ${avatarHtml}
+            <div class="overflow-hidden">
+              <div class="font-semibold text-white truncate flex items-center gap-1.5">
+                <span>${m.name}</span>
+                ${m.isMe ? '<span class="text-[9px] px-1 py-0.2 rounded bg-blue-500/20 text-[#a8c7fa]">Bạn</span>' : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono">${m.role || 'Thành viên'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 text-slate-400 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-emerald-400" title="Trực tuyến"></span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
   // 10. AI Actions Trigger Binding
   window.runAutoDecompose = async function() {
