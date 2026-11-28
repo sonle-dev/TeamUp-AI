@@ -31,7 +31,7 @@ class KanbanBoard {
         this.flashSavedBadge();
       });
 
-      this.socket.on('room-joined', ({ tasks }) => {
+      const handleTasksSync = ({ tasks }) => {
         if (tasks && tasks.length > 0) {
           this.tasks = tasks;
           localStorage.setItem(`teamup_kanban_tasks_${this.roomId}`, JSON.stringify(this.tasks));
@@ -45,7 +45,10 @@ class KanbanBoard {
           });
           this.flashSavedBadge();
         }
-      });
+      };
+
+      this.socket.on('room-joined', handleTasksSync);
+      this.socket.on('room-unlocked', handleTasksSync);
     }
   }
 

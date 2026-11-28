@@ -310,8 +310,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   await webrtc.initLocalStream(initialMicOn, initialCamOn);
   syncControlButtons(webrtc.isMicOn, webrtc.isCamOn);
 
-  // Socket: User Metadata & Speaking/Camera Synchronization
-  socket.on('room-joined', (data) => {
+  // Host Waiting Room DOM elements
+  const hostWaitingOverlay = document.getElementById('hostWaitingOverlay');
+  const waitingHostNameEl = document.getElementById('waitingHostName');
+
+  function handleRoomAdmitted(data) {
+    if (hostWaitingOverlay) hostWaitingOverlay.classList.add('hidden');
     const { yourId, isHost, hostId, peers, advisorHistory } = data;
     isCurrentHost = !!isHost;
     currentHostId = hostId;
@@ -341,6 +345,40 @@ document.addEventListener('DOMContentLoaded', async () => {
           }
         });
       }, 100);
+    }
+  }
+
+  // Socket: User Metadata & Speaking/Camera Synchronization
+  socket.on('room-joined', (data) => {
+    handleRoomAdmitted(data);
+  });
+
+  // Host Absent Shield: Put user into Waiting Room
+  socket.on('waiting-for-host', (data) => {
+    console.log('[Room Shield] Waiting for Host to join...', data);
+    if (hostWaitingOverlay) {
+      hostWaitingOverlay.classList.remove('hidden');
+    }
+    if (waitingHostNameEl && data.ownerName) {
+      waitingHostNameEl.innerText = data.ownerName;
+    }
+    if (webrtc) {
+      webrtc.setMic(false);
+    }
+  });
+
+  // Auto-admit when Host arrives
+  socket.on('room-unlocked', (data) => {
+    console.log('[Room Shield] Host joined! Admitting to room...', data);
+    handleRoomAdmitted(data);
+    if (webrtc && initialMicOn) {
+      webrtc.setMic(true);
+    }
+    syncControlButtons(webrtc ? webrtc.isMicOn : initialMicOn, webrtc ? webrtc.isCamOn : initialCamOn);
+
+    if (data.deadline && deadlineTextEl) {
+      deadlineTextEl.innerText = data.deadline;
+      localStorage.setItem(`teamup_deadline_${roomId}`, data.deadline);
     }
   });
 
@@ -430,9 +468,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Join Room with initial mic & camera status
+  // Join Room with initial mic & camera status and verified identity
   socket.emit('join-room', {
     roomId,
+    userId: savedUser ? savedUser.id : '',
+    userEmail: savedUser ? savedUser.email : '',
     userName,
     userAvatar,
     isCamOn: webrtc.isCamOn,

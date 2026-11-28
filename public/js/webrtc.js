@@ -144,13 +144,18 @@ class WebRTCManager {
   }
 
   setupSocketListeners() {
-    // 1. You joined room: initiate connections to all existing peers
-    this.socket.on('room-joined', async ({ yourId, peers }) => {
-      console.log(`[WebRTC] Connected as ${yourId}. Connecting to ${peers.length} existing peer(s)...`);
-      for (const peer of peers) {
-        await this.createPeerConnection(peer.id, true);
+    // 1. You joined room or room was unlocked: initiate connections to all existing peers
+    const connectToPeers = async ({ yourId, peers }) => {
+      console.log(`[WebRTC] Connected as ${yourId}. Connecting to ${peers ? peers.length : 0} existing peer(s)...`);
+      if (peers && peers.length > 0) {
+        for (const peer of peers) {
+          await this.createPeerConnection(peer.id, true);
+        }
       }
-    });
+    };
+
+    this.socket.on('room-joined', connectToPeers);
+    this.socket.on('room-unlocked', connectToPeers);
 
     // 2. New peer joined: prepare to receive offer
     this.socket.on('peer-joined', async (peer) => {

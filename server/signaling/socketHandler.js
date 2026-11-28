@@ -32,8 +32,12 @@ function loadRoomData(roomId) {
 function saveRoomData(roomId, data) {
   try {
     const filePath = getRoomFilePath(roomId);
+    const existing = loadRoomData(roomId) || {};
     const payload = {
       roomId,
+      ownerId: data.ownerId || existing.ownerId || null,
+      ownerName: data.ownerName || existing.ownerName || null,
+      ownerEmail: data.ownerEmail || existing.ownerEmail || null,
       tasks: data.tasks || [],
       deadline: data.deadline || 'Hạn nộp: Còn 5 ngày',
       deadlineDate: data.deadlineDate || null,
@@ -55,16 +59,20 @@ module.exports = function setupSignaling(io) {
     console.log(`[Socket] Connected: ${socket.id}`);
 
     // User joins a room
-    socket.on('join-room', ({ roomId: rawRoomId, userName, userRole, userAvatar, isCamOn, isMicOn }) => {
+    socket.on('join-room', ({ roomId: rawRoomId, userId, userName, userEmail, userRole, userAvatar, isCamOn, isMicOn }) => {
       const roomId = cleanRoomId(rawRoomId);
-      socket.join(roomId);
 
       if (!rooms.has(roomId)) {
         const persisted = loadRoomData(roomId);
         rooms.set(roomId, {
-          hostId: socket.id,
-          hostName: userName || 'Chủ phòng',
+          hostId: null,
+          hostName: null,
+          ownerId: persisted ? persisted.ownerId : null,
+          ownerName: persisted ? persisted.ownerName : null,
+          ownerEmail: persisted ? persisted.ownerEmail : null,
+          ownerPresent: false,
           members: new Map(),
+          waitingSockets: new Map(),
           tasks: persisted ? (persisted.tasks || []) : [],
           deadline: persisted ? (persisted.deadline || 'Hạn nộp: Còn 5 ngày') : 'Hạn nộp: Còn 5 ngày',
           deadlineDate: persisted ? persisted.deadlineDate : null,
@@ -74,7 +82,7 @@ module.exports = function setupSignaling(io) {
           cleanupTimer: null
         });
         if (persisted) {
-          console.log(`[Room Store] Restored ${persisted.tasks.length} task(s) and history for room ${roomId}`);
+          console.log(`[Room Store] Restored room ${roomId} (Owner: ${persisted.ownerName || 'None'}, Tasks: ${persisted.tasks ? persisted.tasks.length : 0})`);
         }
       }
 
@@ -84,8 +92,59 @@ module.exports = function setupSignaling(io) {
         room.cleanupTimer = null;
       }
 
-      // If room has no active host (e.g. initial host refreshed or left):
-      if (!room.hostId || !room.members.has(room.hostId)) {
+      // First user to initialize or own the room
+      if (!room.ownerId) {
+        room.ownerId = userId || ('usr_' + socket.id);
+        room.ownerName = userName || 'Chủ phòng';
+        room.ownerEmail = userEmail || '';
+        saveRoomData(roomId, room);
+      }
+
+      // Check if current user is the Owner
+      const isOwner = (
+        (userId && room.ownerId && userId === room.ownerId) ||
+        (userEmail && room.ownerEmail && userEmail === room.ownerEmail) ||
+        (room.ownerId === socket.id)
+      );
+
+      // Check if Owner is currently inside the room
+      const ownerIsInside = room.ownerPresent && Array.from(room.members.values()).some(m => m.isHost || m.id === room.hostId);
+
+      // SECURITY SHIELD: Non-owner visiting an empty room is placed into Waiting Room
+      if (!isOwner && !ownerIsInside && room.members.size === 0) {
+        console.log(`[Room ${roomId}] Host Absent. Placing user "${userName}" into Waiting Room.`);
+        room.waitingSockets.set(socket.id, {
+          socket,
+          userId,
+          userName: userName || 'Thành viên mới',
+          userAvatar: userAvatar || '',
+          isCamOn: typeof isCamOn === 'boolean' ? isCamOn : false,
+          isMicOn: typeof isMicOn === 'boolean' ? isMicOn : true
+        });
+
+        socket.emit('waiting-for-host', {
+          roomId,
+          ownerName: room.ownerName || 'Chủ phòng',
+          message: `Cuộc họp chưa bắt đầu. Vui lòng đợi Chủ phòng (${room.ownerName || 'Chủ phòng'}) tham gia để mở phòng.`
+        });
+        return;
+      }
+
+      // User admitted to room
+      socket.join(roomId);
+
+      if (isOwner) {
+        room.ownerPresent = true;
+        const previousHostId = room.hostId;
+        room.hostId = socket.id;
+        room.hostName = userName || 'Chủ phòng';
+        if (previousHostId && previousHostId !== socket.id && room.members.size > 0) {
+          io.in(roomId).emit('host-changed', {
+            hostId: socket.id,
+            hostName: userName || 'Chủ phòng'
+          });
+        }
+      } else if (!room.hostId || !room.members.has(room.hostId)) {
         room.hostId = socket.id;
         room.hostName = userName || 'Chủ phòng';
       }
@@ -123,8 +182,49 @@ module.exports = function setupSignaling(io) {
         pomoState: room.pomoState
       });
 
-      // 2. Broadcast to all existing peers in room that a new peer joined
+      // 2. Notify all existing peers in the room about the new user
       socket.to(roomId).emit('peer-joined', memberInfo);
+
+      // 3. If Owner just joined and there were users waiting, auto-admit them seamlessly
+      if (isOwner && room.waitingSockets && room.waitingSockets.size > 0) {
+        console.log(`[Room ${roomId}] Host joined. Auto-admitting ${room.waitingSockets.size} waiting user(s)...`);
+        for (const [wSocketId, wUser] of room.waitingSockets.entries()) {
+          const wSocket = wUser.socket;
+          wSocket.join(roomId);
+
+          const wMemberInfo = {
+            id: wSocket.id,
+            name: wUser.userName,
+            isHost: false,
+            role: 'Thành viên',
+            avatar: wUser.userAvatar,
+            isCamOn: wUser.isCamOn,
+            isMicOn: wUser.isMicOn,
+            joinedAt: Date.now()
+          };
+
+          room.members.set(wSocket.id, wMemberInfo);
+
+          const wExistingPeers = Array.from(room.members.entries())
+            .filter(([id]) => id !== wSocket.id)
+            .map(([id, info]) => info);
+
+          wSocket.emit('room-unlocked', {
+            roomId,
+            yourId: wSocket.id,
+            isHost: false,
+            hostId: room.hostId,
+            peers: wExistingPeers,
+            tasks: room.tasks,
+            deadline: room.deadline || 'Hạn nộp: Còn 5 ngày',
+            advisorHistory: room.advisorHistory || [],
+            pomoState: room.pomoState
+          });
+
+          wSocket.to(roomId).emit('peer-joined', wMemberInfo);
+        }
+        room.waitingSockets.clear();
+      }
 
       console.log(`[Room ${roomId}] User ${memberInfo.name} (${socket.id}) joined as ${role}. Total: ${room.members.size}`);
     });
@@ -379,6 +479,9 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
       for (const roomId of socket.rooms) {
         if (rooms.has(roomId)) {
           const room = rooms.get(roomId);
+          if (room.waitingSockets) {
+            room.waitingSockets.delete(socket.id);
+          }
           const memberInfo = room.members.get(socket.id);
           room.members.delete(socket.id);
 
@@ -403,6 +506,8 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           });
 
           if (room.members.size === 0) {
+            room.ownerPresent = false;
+            saveRoomData(roomId, room);
             // Keep room alive for 10 minutes so page refreshes or brief disconnects do not lose tasks/history
             if (room.cleanupTimer) clearTimeout(room.cleanupTimer);
             room.cleanupTimer = setTimeout(() => {

@@ -14,6 +14,36 @@
 </head>
 <body class="h-full flex flex-col justify-between">
 
+  <!-- HOST WAITING ROOM OVERLAY (Google Meet Standard: Block non-owners when empty) -->
+  <div id="hostWaitingOverlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center select-none" style="background: rgba(15, 17, 23, 0.96); backdrop-filter: blur(16px);">
+    <div class="max-w-md w-full p-8 rounded-3xl border shadow-2xl flex flex-col items-center animate-fade-in" style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <div class="relative mb-5">
+        <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-lg border" style="background: rgba(138, 180, 248, 0.1); border-color: var(--primary); color: var(--primary);">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 text-xs">
+          <i class="fa-solid fa-hourglass-half animate-spin" style="animation-duration: 3s;"></i>
+        </div>
+      </div>
+
+      <h2 class="text-xl font-bold mb-2 text-white">Cuộc họp đang tạm dừng</h2>
+      <p class="text-sm mb-6 leading-relaxed" style="color: var(--text-sub);">
+        Vui lòng đợi Chủ phòng (<span id="waitingHostName" class="font-semibold text-white">Chủ phòng</span>) tham gia để mở phòng và xem nội dung đồ án.
+      </p>
+
+      <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border mb-6 text-xs text-amber-300/90 text-left" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
+        <i class="fa-solid fa-shield-halved text-amber-400 text-base mt-0.5"></i>
+        <span>Bảng Kanban, đề tài và tài liệu của nhóm đang được bảo vệ an toàn.</span>
+      </div>
+
+      <div class="w-full flex flex-col sm:flex-row gap-3">
+        <button onclick="window.location.href='/'" class="flex-1 py-2.5 px-4 rounded-xl border text-sm font-medium transition hover:bg-white/5" style="border-color: var(--border-color); color: var(--text-sub);">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> Về sảnh chờ
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOP BAR (Google Meet Minimalist Style) -->
   <header style="background-color: var(--header-bg); border-bottom: 1px solid var(--border-color);" class="h-14 px-5 flex items-center justify-between z-10 select-none transition-colors">
     <div class="flex items-center gap-3">
