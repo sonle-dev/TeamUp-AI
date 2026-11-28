@@ -627,6 +627,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 9. Side Panel Drawer & Tabs (Kanban / In-call Chat / Members)
   let sidePanelOpen = true;
   let currentActiveTab = 'kanban';
+  let unreadChatCount = 0;
+
+  function updateChatBadge() {
+    const badgeTab = document.getElementById('chatUnreadBadge');
+    const badgeBottom = document.getElementById('bottomChatUnreadBadge');
+    if (unreadChatCount > 0) {
+      const displayCount = unreadChatCount > 99 ? '99+' : unreadChatCount;
+      if (badgeTab) {
+        badgeTab.innerText = displayCount;
+        badgeTab.classList.remove('hidden');
+      }
+      if (badgeBottom) {
+        badgeBottom.innerText = displayCount;
+        badgeBottom.classList.remove('hidden');
+      }
+    } else {
+      if (badgeTab) badgeTab.classList.add('hidden');
+      if (badgeBottom) badgeBottom.classList.add('hidden');
+    }
+  }
+
+  function clearChatBadge() {
+    unreadChatCount = 0;
+    updateChatBadge();
+  }
 
   window.toggleSidePanel = function() {
     sidePanelOpen = !sidePanelOpen;
@@ -634,6 +659,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (panel) {
       if (sidePanelOpen) {
         panel.classList.remove('hidden');
+        if (currentActiveTab === 'chat') clearChatBadge();
       } else {
         panel.classList.add('hidden');
       }
@@ -653,6 +679,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
     setSideTab(tab);
+    if (tab === 'chat' && sidePanelOpen) clearChatBadge();
     updateSidePanelButtonStates();
   };
 
@@ -676,13 +703,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (panel && btn) {
         if (t === tab) {
           panel.classList.remove('hidden');
-          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5';
+          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5 relative';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5';
+          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative';
         }
       }
     });
+    if (tab === 'chat') clearChatBadge();
     if (tab === 'members') updateMembersList();
     updateSidePanelButtonStates();
   };
@@ -734,6 +762,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     `;
     container.appendChild(msgEl);
     container.scrollTop = container.scrollHeight;
+
+    // Increment unread chat notification badge if user is not currently viewing the chat
+    if (!isMe) {
+      const isChatVisible = sidePanelOpen && currentActiveTab === 'chat';
+      if (!isChatVisible) {
+        unreadChatCount++;
+        updateChatBadge();
+      }
+    }
   });
 
   // Members list synchronization with Host Powers

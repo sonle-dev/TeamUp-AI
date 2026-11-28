@@ -249,8 +249,10 @@
         <button onclick="setSideTab('kanban')" id="tabBtn-kanban" class="flex-1 py-2.5 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-table-columns"></i> Kanban
         </button>
-        <button onclick="setSideTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-message text-[#8ab4f8]"></i> Trò chuyện
+        <button onclick="setSideTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative">
+          <i class="fa-solid fa-message text-[#8ab4f8]"></i>
+          <span>Trò chuyện</span>
+          <span id="chatUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[10px] min-w-[18px] text-center shadow-sm">0</span>
         </button>
         <button onclick="setSideTab('members')" id="tabBtn-members" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-users text-emerald-400"></i> Thành viên
@@ -388,8 +390,9 @@
       <button onclick="openSideTab('kanban')" id="btnKanbanToggle" class="meet-btn accent" title="Bảng việc Kanban">
         <i class="fa-solid fa-table-columns text-sm"></i>
       </button>
-      <button onclick="openSideTab('chat')" id="btnChatToggle" class="meet-btn" title="Trò chuyện trong cuộc họp">
+      <button onclick="openSideTab('chat')" id="btnChatToggle" class="meet-btn relative" title="Trò chuyện trong cuộc họp">
         <i class="fa-solid fa-message text-sm"></i>
+        <span id="bottomChatUnreadBadge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[10px] min-w-[18px] text-center shadow-md">0</span>
       </button>
       <button onclick="openSideTab('members')" id="btnMembersToggle" class="meet-btn" title="Danh sách thành viên">
         <i class="fa-solid fa-user-group text-sm"></i>
