@@ -239,26 +239,139 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, 1000);
 
-  // 7. Sprint Deadline & Progress Tracker (Lựa chọn 2)
+  // 7. Sprint Deadline & Progress Tracker (Lựa chọn 2 - Modal & Date Picker)
   const savedDeadline = localStorage.getItem(`teamup_deadline_${roomId}`) || 'Hạn nộp: Còn 5 ngày';
   const deadlineTextEl = document.getElementById('sprintDeadlineText');
   if (deadlineTextEl) deadlineTextEl.innerText = savedDeadline;
 
-  window.promptSprintDeadline = function() {
-    const current = deadlineTextEl ? deadlineTextEl.innerText : 'Hạn nộp: Còn 5 ngày';
-    const val = prompt('Cập nhật hạn nộp hoặc mục tiêu Sprint của nhóm:', current);
-    if (val && val.trim()) {
-      const formatted = val.trim().startsWith('Hạn nộp:') ? val.trim() : `Hạn nộp: ${val.trim()}`;
-      if (deadlineTextEl) deadlineTextEl.innerText = formatted;
-      localStorage.setItem(`teamup_deadline_${roomId}`, formatted);
-      socket.emit('sync-deadline', { roomId, deadline: formatted });
+  // Helper to format remaining days from date string YYYY-MM-DD
+  function getRemainingDaysInfo(targetDateStr) {
+    if (!targetDateStr) return { text: 'Còn 5 ngày', diffDays: 5 };
+    const parts = targetDateStr.split('-');
+    if (parts.length !== 3) return { text: 'Còn 5 ngày', diffDays: 5 };
+
+    const target = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const diffTime = target.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const day = parts[2].padStart(2, '0');
+    const month = parts[1].padStart(2, '0');
+
+    if (diffDays === 0) {
+      return { text: `Hôm nay là hạn chót (${day}/${month})`, diffDays };
+    } else if (diffDays === 1) {
+      return { text: `Còn 1 ngày mai (${day}/${month})`, diffDays };
+    } else if (diffDays > 1) {
+      return { text: `Còn ${diffDays} ngày (${day}/${month})`, diffDays };
+    } else {
+      return { text: `Đã quá hạn ${Math.abs(diffDays)} ngày (${day}/${month})`, diffDays };
+    }
+  }
+
+  window.calculateRemainingDays = function() {
+    const inputDate = document.getElementById('inputSprintDate');
+    const previewEl = document.getElementById('sprintRemainingPreview');
+    if (!inputDate || !previewEl) return;
+
+    if (!inputDate.value) {
+      previewEl.innerText = 'Vui lòng chọn một ngày hạn chót trên lịch.';
+      previewEl.className = 'text-[11px] text-slate-400 font-medium pl-1';
+      return;
+    }
+
+    const info = getRemainingDaysInfo(inputDate.value);
+    if (info.diffDays < 0) {
+      previewEl.innerText = `⚠️ ${info.text}`;
+      previewEl.className = 'text-[11px] text-rose-400 font-medium pl-1';
+    } else if (info.diffDays <= 2) {
+      previewEl.innerText = `🔥 Gấp: ${info.text}`;
+      previewEl.className = 'text-[11px] text-orange-400 font-medium pl-1';
+    } else {
+      previewEl.innerText = `✅ Dự kiến: ${info.text}`;
+      previewEl.className = 'text-[11px] text-emerald-400 font-medium pl-1';
     }
   };
 
-  socket.on('deadline-updated', ({ deadline }) => {
+  window.setQuickSprintDays = function(days) {
+    const target = new Date();
+    target.setDate(target.getDate() + days);
+    const yyyy = target.getFullYear();
+    const mm = String(target.getMonth() + 1).padStart(2, '0');
+    const dd = String(target.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+
+    const inputDate = document.getElementById('inputSprintDate');
+    if (inputDate) {
+      inputDate.value = dateStr;
+      window.calculateRemainingDays();
+    }
+  };
+
+  window.openSprintDeadlineModal = function() {
+    const modal = document.getElementById('sprintDeadlineModal');
+    if (!modal) return;
+
+    const inputDate = document.getElementById('inputSprintDate');
+    const inputGoal = document.getElementById('inputSprintGoal');
+
+    // Retrieve saved date & goal or default to +5 days
+    let savedDate = localStorage.getItem(`teamup_deadline_date_${roomId}`);
+    if (!savedDate) {
+      const defaultTarget = new Date();
+      defaultTarget.setDate(defaultTarget.getDate() + 5);
+      savedDate = `${defaultTarget.getFullYear()}-${String(defaultTarget.getMonth() + 1).padStart(2, '0')}-${String(defaultTarget.getDate()).padStart(2, '0')}`;
+    }
+
+    if (inputDate) inputDate.value = savedDate;
+    if (inputGoal) inputGoal.value = localStorage.getItem(`teamup_deadline_goal_${roomId}`) || '';
+
+    window.calculateRemainingDays();
+    modal.classList.remove('hidden');
+  };
+
+  window.closeSprintDeadlineModal = function() {
+    const modal = document.getElementById('sprintDeadlineModal');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.saveSprintDeadlineModal = function() {
+    const inputDate = document.getElementById('inputSprintDate');
+    const inputGoal = document.getElementById('inputSprintGoal');
+
+    if (!inputDate || !inputDate.value) {
+      alert('Vui lòng chọn ngày hạn chót.');
+      return;
+    }
+
+    const dateVal = inputDate.value;
+    const goalVal = inputGoal ? inputGoal.value.trim() : '';
+    const info = getRemainingDaysInfo(dateVal);
+
+    const formattedText = goalVal 
+      ? `${goalVal}: ${info.text}`
+      : `Hạn nộp: ${info.text}`;
+
+    if (deadlineTextEl) deadlineTextEl.innerText = formattedText;
+
+    localStorage.setItem(`teamup_deadline_${roomId}`, formattedText);
+    localStorage.setItem(`teamup_deadline_date_${roomId}`, dateVal);
+    localStorage.setItem(`teamup_deadline_goal_${roomId}`, goalVal);
+
+    socket.emit('sync-deadline', { roomId, deadline: formattedText, date: dateVal, goal: goalVal });
+    window.closeSprintDeadlineModal();
+  };
+
+  // Keep promptSprintDeadline as an alias so any existing caller still works
+  window.promptSprintDeadline = window.openSprintDeadlineModal;
+
+  socket.on('deadline-updated', ({ deadline, date, goal }) => {
     if (deadline && deadlineTextEl) {
       deadlineTextEl.innerText = deadline;
       localStorage.setItem(`teamup_deadline_${roomId}`, deadline);
+      if (date) localStorage.setItem(`teamup_deadline_date_${roomId}`, date);
+      if (goal) localStorage.setItem(`teamup_deadline_goal_${roomId}`, goal);
     }
   });
 

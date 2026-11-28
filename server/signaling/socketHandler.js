@@ -63,11 +63,13 @@ module.exports = function setupSignaling(io) {
     });
 
     // Synchronize Sprint Deadline across the room (Lựa chọn 2)
-    socket.on('sync-deadline', ({ roomId, deadline }) => {
+    socket.on('sync-deadline', ({ roomId, deadline, date, goal }) => {
       const room = rooms.get(roomId);
       if (room) {
         room.deadline = deadline;
-        socket.to(roomId).emit('deadline-updated', { deadline, by: socket.id });
+        room.deadlineDate = date;
+        room.deadlineGoal = goal;
+        socket.to(roomId).emit('deadline-updated', { deadline, date, goal, by: socket.id });
       }
     });
 
