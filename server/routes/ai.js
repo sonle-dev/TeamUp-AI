@@ -17,7 +17,7 @@ async function callGeminiApi({ prompt, apiKey, model = 'gemini-3.1-flash-lite', 
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s for deep technical reasoning and analysis
 
   try {
     const res = await fetch(endpoint, {

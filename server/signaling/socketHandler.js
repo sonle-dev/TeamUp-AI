@@ -210,14 +210,17 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
         io.in(roomId).emit('advisor-msg-received', aiItem);
       } catch (err) {
         console.error('[AI Advisor Live Error]', err.message);
+        const errMsg = (err.name === 'AbortError' || err.message.includes('aborted'))
+          ? 'Quá trình phân tích chuyên sâu kéo dài quá thời gian chờ (timeout). Vui lòng gửi lại câu hỏi để AI thử lại nhé!'
+          : err.message;
         io.in(roomId).emit('advisor-thinking', { isThinking: false });
         io.in(roomId).emit('advisor-msg-received', {
           id: 'adv_ai_err_' + Date.now(),
           isAi: true,
           senderName: 'Cố Vấn Kỹ Thuật AI',
-          senderRole: 'Gemini 3.1',
+          senderRole: 'Gemini 3.1 Tech Lead',
           senderAvatar: '',
-          message: `⚠️ Lỗi phân tích: ${err.message}`,
+          message: `⚠️ ${errMsg}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
       }
