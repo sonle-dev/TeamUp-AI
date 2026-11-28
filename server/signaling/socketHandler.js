@@ -1,6 +1,7 @@
 /**
  * TeamUp AI - WebRTC Multi-Peer Mesh Signaling & Room Management
  */
+const { callGeminiApi } = require('../routes/ai');
 
 module.exports = function setupSignaling(io) {
   // Store rooms: { [roomId]: { members: Map<socketId, { name, role, streamId }>, pomoState: { ... } } }
@@ -145,6 +146,81 @@ module.exports = function setupSignaling(io) {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       io.in(roomId).emit('chat-received', chatItem);
+    });
+
+    // Live AI Advisor Group Discussion Thread (Tất cả thành viên + Cố Vấn AI cùng trò chuyện trên Center Tile)
+    socket.on('send-advisor-msg', async ({ roomId, message, senderName, senderAvatar, senderRole }) => {
+      if (!message || !message.trim()) return;
+      const text = message.trim();
+
+      // 1. Broadcast user's message immediately to all peers in the room
+      const userItem = {
+        id: 'adv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        isAi: false,
+        senderId: socket.id,
+        senderName: senderName || 'Thành viên',
+        senderAvatar: senderAvatar || '',
+        senderRole: senderRole || 'Thành viên',
+        message: text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      io.in(roomId).emit('advisor-msg-received', userItem);
+
+      // 2. Broadcast thinking status
+      io.in(roomId).emit('advisor-thinking', { isThinking: true, senderName });
+
+      // 3. Call Gemini to answer as the Senior Tech Lead participant
+      try {
+        const room = rooms.get(roomId);
+        const taskContext = room && room.tasks && room.tasks.length 
+          ? `Nhóm đang có ${room.tasks.length} task trên bảng Kanban.` 
+          : '';
+        const key = process.env.GEMINI_API_KEY;
+
+        const prompt = `Bạn là Senior Tech Lead & Cố Vấn Đồ Án Kỹ Thuật (Gemini 3.1) của TeamUp AI, đang ngồi trong phòng họp trực tiếp cùng các sinh viên/developer.
+Thành viên ${senderName} (${senderRole}) vừa nhắn vào phòng thảo luận chung:
+"${text}"
+
+Bối cảnh: ${taskContext}
+Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
+- Giọng văn Senior Tech Lead: Thân thiện, thực tế, đúng trọng tâm kỹ thuật, dễ hiểu và dễ áp dụng.
+- Nếu hỏi về CSDL: Liệt kê các bảng và khóa chính, khóa ngoại.
+- Nếu hỏi so sánh: Chốt rõ nên chọn công nghệ nào cho đồ án và giải thích ngắn gọn.
+- Định dạng Markdown gọn gàng, đẹp mắt, có icon sinh động.`;
+
+        let answer = '';
+        if (key) {
+          answer = await callGeminiApi({ prompt, apiKey: key, model: 'gemini-3.1-flash-lite', isJson: false });
+        } else {
+          answer = `Chào ${senderName}! Để mình trả lời trực tiếp câu hỏi: "${text}"...`;
+        }
+
+        const aiItem = {
+          id: 'adv_ai_' + Date.now(),
+          isAi: true,
+          senderName: 'Cố Vấn Kỹ Thuật AI',
+          senderRole: 'Gemini 3.1 Tech Lead',
+          senderAvatar: '',
+          message: answer,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        io.in(roomId).emit('advisor-thinking', { isThinking: false });
+        io.in(roomId).emit('advisor-msg-received', aiItem);
+      } catch (err) {
+        console.error('[AI Advisor Live Error]', err.message);
+        io.in(roomId).emit('advisor-thinking', { isThinking: false });
+        io.in(roomId).emit('advisor-msg-received', {
+          id: 'adv_ai_err_' + Date.now(),
+          isAi: true,
+          senderName: 'Cố Vấn Kỹ Thuật AI',
+          senderRole: 'Gemini 3.1',
+          senderAvatar: '',
+          message: `⚠️ Lỗi phân tích: ${err.message}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+      }
     });
 
     // User leaves / disconnects

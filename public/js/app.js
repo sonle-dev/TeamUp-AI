@@ -739,7 +739,7 @@ diff --git a/config/db.js b/config/db.js
 + const STRIPE_KEY = "sk_live_51M0abcdef1234567890XYZ";`;
   };
 
-  // 12. AI Architecture & Capstone Advisor (Trò chuyện tương tác dạng Chat Stream)
+  // 12. Live Collaborative AI Advisor Thread (Tất cả thành viên + Cố Vấn AI cùng trò chuyện)
   window.quickAskAdvisor = function(promptText) {
     const input = document.getElementById('advisorInput');
     if (input) input.value = promptText;
@@ -755,7 +755,7 @@ diff --git a/config/db.js b/config/db.js
       .replace(/"/g, '&quot;');
   }
 
-  window.submitAdvisorQuestion = async function() {
+  window.submitAdvisorQuestion = function() {
     const input = document.getElementById('advisorInput');
     const question = input ? input.value.trim() : '';
     if (!question) {
@@ -763,11 +763,22 @@ diff --git a/config/db.js b/config/db.js
       return;
     }
 
-    // 1. XÓA NGAY LẬP TỨC NỘI DUNG Ở Ô NHẬP & FOCUS LẠI (theo đúng yêu cầu người dùng)
+    // 1. XÓA NGAY LẬP TỨC Ô NHẬP & GIỮ FOCUS
     input.value = '';
     input.focus();
 
-    const btn = document.getElementById('btnAskAdvisor');
+    // 2. Gửi qua socket để TẤT CẢ mọi người trong phòng cùng nhận và AI cùng trả lời
+    socket.emit('send-advisor-msg', {
+      roomId,
+      message: question,
+      senderName: userName,
+      senderAvatar: userAvatar,
+      senderRole: userRole
+    });
+  };
+
+  // Socket: Nhận tin nhắn trong luồng Cố Vấn AI (của bất kỳ ai hoặc của AI)
+  socket.on('advisor-msg-received', (item) => {
     const defaultView = document.getElementById('advisorDefaultView');
     const messagesContainer = document.getElementById('advisorChatMessages');
     const outputArea = document.getElementById('advisorOutputArea');
@@ -775,95 +786,117 @@ diff --git a/config/db.js b/config/db.js
 
     if (btnReset) btnReset.classList.remove('hidden');
     if (defaultView) defaultView.classList.add('hidden');
+    if (!messagesContainer) return;
 
-    const origBtnHtml = btn ? btn.innerHTML : '';
-    if (btn) {
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>`;
-      btn.disabled = true;
-    }
+    const isMe = item.senderId === socket.id;
 
-    // 2. NHẢY TIN NHẮN CỦA BẠN LÊN TRÊN (Bong bóng người dùng bên phải)
-    if (messagesContainer) {
-      const userMsgEl = document.createElement('div');
-      userMsgEl.className = 'flex justify-end gap-2 items-start select-text';
-      userMsgEl.innerHTML = `
-        <div class="max-w-[85%] bg-[#1a73e8] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs leading-relaxed shadow-sm">
-          ${escapeHtml(question)}
-        </div>
-      `;
-      messagesContainer.appendChild(userMsgEl);
+    if (item.isAi) {
+      // Tin nhắn từ Cố Vấn Kỹ Thuật AI
+      const aiMsgEl = document.createElement('div');
+      aiMsgEl.className = 'flex justify-start gap-2.5 items-start select-text animate-in fade-in duration-200';
+      const answerId = 'ans_' + Date.now();
 
-      // 3. HIỆN HIỆU ỨNG ĐANG SUY LUẬN
-      const loadingId = 'advisor_loading_' + Date.now();
-      const loadingEl = document.createElement('div');
-      loadingEl.id = loadingId;
-      loadingEl.className = 'flex justify-start gap-2 items-start animate-pulse';
-      loadingEl.innerHTML = `
-        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-[10px] shrink-0 mt-0.5">
+      aiMsgEl.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-xs shrink-0 mt-0.5 shadow">
           <i class="fa-solid fa-brain"></i>
         </div>
-        <div class="max-w-[85%] bg-[#1e1f20] border border-[#3c4043] text-slate-400 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs flex items-center gap-2">
-          <i class="fa-solid fa-circle-notch fa-spin text-[#8ab4f8]"></i>
-          <span>Cố vấn AI đang suy luận...</span>
-        </div>
-      `;
-      messagesContainer.appendChild(loadingEl);
-
-      if (outputArea) outputArea.scrollTop = outputArea.scrollHeight;
-
-      // Lấy ngữ cảnh đề bài nếu có
-      const syllabusInput = document.getElementById('taskInputText');
-      const context = syllabusInput ? syllabusInput.value.trim() : '';
-
-      try {
-        const answer = await copilot.askAdvisor(question, context);
-
-        const loader = document.getElementById(loadingId);
-        if (loader) loader.remove();
-
-        // 4. NHẢY CÂU TRẢ LỜI CỦA AI XUẤT HIỆN BÊN DƯỚI (Bong bóng AI bên trái)
-        const aiMsgEl = document.createElement('div');
-        aiMsgEl.className = 'flex justify-start gap-2 items-start select-text';
-        const answerId = 'ans_' + Date.now();
-
-        aiMsgEl.innerHTML = `
-          <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-[10px] shrink-0 mt-0.5 shadow">
-            <i class="fa-solid fa-brain"></i>
-          </div>
-          <div class="max-w-[92%] bg-[#1e1f20] border border-[#3c4043] text-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-xs leading-relaxed space-y-2 shadow-sm">
-            <div class="flex items-center justify-between pb-1.5 border-b border-[#3c4043] text-[10px] text-slate-400">
+        <div class="max-w-[92%] bg-[#1e1f20] border border-[#3c4043] text-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-xs leading-relaxed space-y-2 shadow-sm">
+          <div class="flex items-center justify-between pb-1.5 border-b border-[#3c4043] text-[10px] text-slate-400">
+            <div class="flex items-center gap-1.5">
               <span class="font-bold text-[#8ab4f8] flex items-center gap-1">
-                <i class="fa-solid fa-sparkles text-amber-400"></i> Cố Vấn Kỹ Thuật AI
+                <i class="fa-solid fa-sparkles text-amber-400"></i> ${item.senderName}
               </span>
-              <button onclick="copySpecificAnswer('${answerId}')" class="hover:text-white transition flex items-center gap-1">
-                <i class="fa-regular fa-copy"></i> Sao chép
+              <span class="px-1.5 py-0.2 rounded font-mono text-[9px] bg-purple-500/20 text-purple-300">${item.senderRole}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+              <button onclick="copySpecificAnswer('${answerId}')" class="hover:text-white transition flex items-center gap-1" title="Sao chép">
+                <i class="fa-regular fa-copy"></i>
               </button>
             </div>
-            <div id="${answerId}" class="whitespace-pre-wrap font-sans text-slate-200">${escapeHtml(answer)}</div>
+          </div>
+          <div id="${answerId}" class="whitespace-pre-wrap font-sans text-slate-200">${escapeHtml(item.message)}</div>
+        </div>
+      `;
+      messagesContainer.appendChild(aiMsgEl);
+    } else {
+      // Tin nhắn từ Thành viên người thật trong phòng họp
+      const userMsgEl = document.createElement('div');
+      userMsgEl.className = isMe 
+        ? 'flex justify-end gap-2 items-start select-text animate-in fade-in duration-150'
+        : 'flex justify-start gap-2 items-start select-text animate-in fade-in duration-150';
+
+      const avatarHtml = item.senderAvatar 
+        ? `<img src="${item.senderAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5 border border-white/20">`
+        : `<div class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0 mt-0.5">${item.senderName ? item.senderName.slice(0, 2).toUpperCase() : 'TU'}</div>`;
+
+      if (isMe) {
+        userMsgEl.innerHTML = `
+          <div class="flex flex-col items-end max-w-[85%] space-y-1">
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+              <span class="font-bold text-slate-300">Bạn</span>
+              <span class="px-1.5 py-0.2 rounded font-mono text-[9px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${item.senderRole}</span>
+              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+            </div>
+            <div class="bg-[#1a73e8] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs leading-relaxed shadow-sm">
+              ${escapeHtml(item.message)}
+            </div>
+          </div>
+          ${avatarHtml}
+        `;
+      } else {
+        userMsgEl.innerHTML = `
+          ${avatarHtml}
+          <div class="flex flex-col items-start max-w-[85%] space-y-1">
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+              <span class="font-bold text-white">${item.senderName}</span>
+              <span class="px-1.5 py-0.2 rounded font-mono text-[9px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${item.senderRole}</span>
+              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+            </div>
+            <div class="bg-[#292a2d] border border-[#3c4043] text-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs leading-relaxed shadow-sm">
+              ${escapeHtml(item.message)}
+            </div>
           </div>
         `;
-        messagesContainer.appendChild(aiMsgEl);
-      } catch (err) {
-        const loader = document.getElementById(loadingId);
-        if (loader) loader.remove();
-
-        const errEl = document.createElement('div');
-        errEl.className = 'flex justify-start gap-2 items-start text-xs text-rose-400 p-2';
-        errEl.innerHTML = `⚠️ Lỗi: ${err.message || 'Không thể kết nối đến Gemini AI.'}`;
-        messagesContainer.appendChild(errEl);
-      } finally {
-        if (btn) {
-          btn.innerHTML = origBtnHtml;
-          btn.disabled = false;
-        }
-        if (outputArea) {
-          setTimeout(() => {
-            outputArea.scrollTop = outputArea.scrollHeight;
-          }, 50);
-        }
       }
+      messagesContainer.appendChild(userMsgEl);
     }
-  };
+
+    if (outputArea) {
+      setTimeout(() => {
+        outputArea.scrollTop = outputArea.scrollHeight;
+      }, 50);
+    }
+  });
+
+  // Socket: Trạng thái AI đang suy luận
+  socket.on('advisor-thinking', ({ isThinking, senderName }) => {
+    const messagesContainer = document.getElementById('advisorChatMessages');
+    const outputArea = document.getElementById('advisorOutputArea');
+    const existingLoader = document.getElementById('advisor_thinking_bubble');
+
+    if (isThinking) {
+      if (!existingLoader && messagesContainer) {
+        const loadingEl = document.createElement('div');
+        loadingEl.id = 'advisor_thinking_bubble';
+        loadingEl.className = 'flex justify-start gap-2.5 items-start animate-pulse';
+        loadingEl.innerHTML = `
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-xs shrink-0 mt-0.5">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div class="bg-[#1e1f20] border border-[#3c4043] text-slate-400 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-circle-notch fa-spin text-[#8ab4f8]"></i>
+            <span>Cố vấn AI đang suy luận phản hồi cho ${senderName ? escapeHtml(senderName) : 'cả phòng'}...</span>
+          </div>
+        `;
+        messagesContainer.appendChild(loadingEl);
+      }
+    } else {
+      if (existingLoader) existingLoader.remove();
+    }
+
+    if (outputArea) outputArea.scrollTop = outputArea.scrollHeight;
+  });
 
   window.copySpecificAnswer = function(id) {
     const el = document.getElementById(id);
@@ -889,7 +922,7 @@ diff --git a/config/db.js b/config/db.js
   };
 
   window.copyAdvisorAnswer = function() {
-    const lastAns = document.querySelector('#advisorChatMessages .answer-text, #advisorChatMessages [id^="ans_"]');
+    const lastAns = document.querySelector('#advisorChatMessages [id^="ans_"]');
     if (lastAns && lastAns.innerText) {
       navigator.clipboard.writeText(lastAns.innerText);
       alert('✅ Đã sao chép giải pháp của Cố Vấn AI vào bộ nhớ tạm.');

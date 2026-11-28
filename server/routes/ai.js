@@ -320,4 +320,5 @@ ${question.toLowerCase().includes('react') || question.toLowerCase().includes('v
   }
 });
 
+router.callGeminiApi = callGeminiApi;
 module.exports = router;
