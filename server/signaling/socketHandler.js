@@ -3,6 +3,12 @@
  */
 const { callGeminiApi } = require('../routes/ai');
 
+function cleanRoomId(raw) {
+  if (!raw || typeof raw !== 'string') return 'teamup-dev-warroom';
+  let c = raw.trim().toLowerCase().replace(/^room-/, '').replace(/[^a-z0-9\-]/g, '');
+  return c || 'teamup-dev-warroom';
+}
+
 module.exports = function setupSignaling(io) {
   // Store rooms: { [roomId]: { members: Map<socketId, { name, role, streamId }>, pomoState: { ... } } }
   const rooms = new Map();
@@ -11,7 +17,8 @@ module.exports = function setupSignaling(io) {
     console.log(`[Socket] Connected: ${socket.id}`);
 
     // User joins a room
-    socket.on('join-room', ({ roomId, userName, userRole, userAvatar }) => {
+    socket.on('join-room', ({ roomId: rawRoomId, userName, userRole, userAvatar }) => {
+      const roomId = cleanRoomId(rawRoomId);
       socket.join(roomId);
 
       if (!rooms.has(roomId)) {
@@ -19,11 +26,17 @@ module.exports = function setupSignaling(io) {
           members: new Map(),
           tasks: [],
           advisorHistory: [],
-          pomoState: { seconds: 25 * 60, isRunning: false }
+          pomoState: { seconds: 25 * 60, isRunning: false },
+          cleanupTimer: null
         });
       }
 
       const room = rooms.get(roomId);
+      if (room.cleanupTimer) {
+        clearTimeout(room.cleanupTimer);
+        room.cleanupTimer = null;
+      }
+
       const memberInfo = {
         id: socket.id,
         name: userName || 'Thành viên mới',
@@ -66,7 +79,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Synchronize Sprint Deadline across the room (Lựa chọn 2)
-    socket.on('sync-deadline', ({ roomId, deadline, date, goal }) => {
+    socket.on('sync-deadline', ({ roomId: rawRoomId, deadline, date, goal }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room) {
         room.deadline = deadline;
@@ -77,7 +91,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Synchronize Pomodoro Timer across the room
-    socket.on('sync-pomodoro', ({ roomId, action, seconds, isRunning }) => {
+    socket.on('sync-pomodoro', ({ roomId: rawRoomId, action, seconds, isRunning }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room) {
         room.pomoState = { seconds, isRunning };
@@ -86,7 +101,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Broadcast Floating Emoji Reaction
-    socket.on('send-reaction', ({ roomId, emoji, senderName }) => {
+    socket.on('send-reaction', ({ roomId: rawRoomId, emoji, senderName }) => {
+      const roomId = cleanRoomId(rawRoomId);
       socket.to(roomId).emit('reaction-received', {
         emoji,
         senderName: senderName || 'Thành viên',
@@ -95,7 +111,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Broadcast Kanban Board Changes
-    socket.on('update-kanban', ({ roomId, tasks }) => {
+    socket.on('update-kanban', ({ roomId: rawRoomId, tasks }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room) {
         room.tasks = tasks;
@@ -104,7 +121,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Active Speaker Volume / Speaking State Broadcast
-    socket.on('speaking-state', ({ roomId, isSpeaking }) => {
+    socket.on('speaking-state', ({ roomId: rawRoomId, isSpeaking }) => {
+      const roomId = cleanRoomId(rawRoomId);
       socket.to(roomId).emit('peer-speaking-state', {
         peerId: socket.id,
         isSpeaking: !!isSpeaking
@@ -112,7 +130,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Camera On/Off State Broadcast
-    socket.on('cam-state', ({ roomId, isCamOn }) => {
+    socket.on('cam-state', ({ roomId: rawRoomId, isCamOn }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room && room.members.has(socket.id)) {
         room.members.get(socket.id).isCamOn = !!isCamOn;
@@ -124,7 +143,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Microphone On/Off State Broadcast
-    socket.on('mic-state', ({ roomId, isMicOn }) => {
+    socket.on('mic-state', ({ roomId: rawRoomId, isMicOn }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room && room.members.has(socket.id)) {
         room.members.get(socket.id).isMicOn = !!isMicOn;
@@ -136,7 +156,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // In-call Chat Message Broadcast
-    socket.on('send-chat', ({ roomId, message, senderName, senderAvatar, senderRole }) => {
+    socket.on('send-chat', ({ roomId: rawRoomId, message, senderName, senderAvatar, senderRole }) => {
+      const roomId = cleanRoomId(rawRoomId);
       if (!message || !message.trim()) return;
       const chatItem = {
         id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
@@ -151,7 +172,8 @@ module.exports = function setupSignaling(io) {
     });
 
     // Live AI Advisor Group Discussion Thread (Tất cả thành viên + Cố Vấn AI cùng trò chuyện trên Center Tile)
-    socket.on('send-advisor-msg', async ({ roomId, message, senderName, senderAvatar, senderRole }) => {
+    socket.on('send-advisor-msg', async ({ roomId: rawRoomId, message, senderName, senderAvatar, senderRole }) => {
+      const roomId = cleanRoomId(rawRoomId);
       if (!message || !message.trim()) return;
       const text = message.trim();
 
@@ -241,7 +263,8 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
     });
 
     // Clear Advisor Live Chat History
-    socket.on('clear-advisor-chat', ({ roomId }) => {
+    socket.on('clear-advisor-chat', ({ roomId: rawRoomId }) => {
+      const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
       if (room) room.advisorHistory = [];
       io.in(roomId).emit('advisor-chat-cleared');
@@ -261,8 +284,14 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           });
 
           if (room.members.size === 0) {
-            rooms.delete(roomId);
-            console.log(`[Room ${roomId}] Empty room cleaned up.`);
+            // Keep room alive for 10 minutes so page refreshes or brief disconnects do not lose tasks/history
+            if (room.cleanupTimer) clearTimeout(room.cleanupTimer);
+            room.cleanupTimer = setTimeout(() => {
+              if (room.members.size === 0) {
+                rooms.delete(roomId);
+                console.log(`[Room ${roomId}] Empty room cleaned up after inactivity.`);
+              }
+            }, 10 * 60 * 1000);
           }
         }
       }

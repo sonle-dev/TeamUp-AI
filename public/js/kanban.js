@@ -35,6 +35,12 @@ class KanbanBoard {
           this.tasks = tasks;
           localStorage.setItem('teamup_kanban_tasks', JSON.stringify(this.tasks));
           this.render();
+        } else if (this.tasks && this.tasks.length > 0) {
+          // If room on server is fresh and has no tasks, sync local initial tasks so all peers see them
+          this.socket.emit('update-kanban', {
+            roomId: this.roomId,
+            tasks: this.tasks
+          });
         }
       });
     }

@@ -18,11 +18,45 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // 1. Parse Room ID & User Info from URL or Authenticated Session
+  function extractAndNormalizeRoomId() {
+    const fullSearch = window.location.search || '';
+    const urlParams = new URLSearchParams(fullSearch);
+    let r = urlParams.get('room');
+
+    if (!r && fullSearch.length > 1) {
+      // Handles /room?nog-kkfd-kkh or /room?room-nog-kkfd-kkh or /room?room=nog-kkfd-kkh
+      const firstParam = fullSearch.slice(1).split('&')[0];
+      if (firstParam) {
+        r = firstParam.replace(/^room=/, '');
+      }
+    }
+
+    if (!r) r = 'teamup-dev-warroom';
+    try {
+      r = decodeURIComponent(r);
+    } catch (e) {}
+
+    // Normalize: lowercase, remove prefix "room-", keep only alphanumeric and hyphen
+    r = r.trim().toLowerCase();
+    r = r.replace(/^room-/, '');
+    r = r.replace(/[^a-z0-9\-]/g, '');
+
+    return r || 'teamup-dev-warroom';
+  }
+
+  const roomId = extractAndNormalizeRoomId();
   const urlParams = new URLSearchParams(window.location.search);
-  const roomId = urlParams.get('room') || 'teamup-dev-warroom';
   const userName = urlParams.get('name') || savedUser.name;
   const userRole = urlParams.get('role') || savedUser.role;
   const userAvatar = savedUser.avatar || '';
+
+  // Synchronize clean canonical URL in browser address bar without reloading
+  try {
+    const canonicalUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(userName)}&role=${encodeURIComponent(userRole)}`;
+    if (window.location.href !== canonicalUrl) {
+      window.history.replaceState(null, '', canonicalUrl);
+    }
+  } catch (e) {}
 
   const roomTitleEl = document.getElementById('roomTitleDisplay');
   if (roomTitleEl) roomTitleEl.innerText = roomId;
@@ -100,70 +134,79 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  const onStreamUpdate = (action, peerId, stream) => {
-    if (action === 'add') {
-      let tile = remoteTiles.get(peerId);
-      const info = peerMetadata.get(peerId) || { name: `Thành viên (${peerId.slice(0, 5)})`, role: 'Thành viên' };
-      const initials = getInitials(info.name);
-      const gradient = getAvatarGradient(peerId);
-      const avatarCircle = info.avatar
-        ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
-        : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full ${gradient} flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">${initials}</div>`;
+  function ensurePeerTile(peerId, stream = null) {
+    let tile = remoteTiles.get(peerId);
+    const info = peerMetadata.get(peerId) || { name: `Thành viên (${peerId.slice(0, 5)})`, role: 'Thành viên', avatar: '', isCamOn: false, isMicOn: true };
+    const initials = getInitials(info.name);
+    const gradient = getAvatarGradient(peerId);
+    const avatarCircle = info.avatar
+      ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
+      : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full ${gradient} flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">${initials}</div>`;
 
-      if (!tile) {
-        tile = document.createElement('div');
-        tile.className = 'tile group';
-        tile.id = `peer-tile-${peerId}`;
-        tile.innerHTML = `
-          <video autoplay playsinline class="w-full h-full object-cover hidden"></video>
+    if (!tile) {
+      tile = document.createElement('div');
+      tile.className = 'tile group';
+      tile.id = `peer-tile-${peerId}`;
+      tile.innerHTML = `
+        <video autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
-          <div class="peer-avatar flex flex-col items-center justify-center gap-2">
-            ${avatarCircle}
-            <div class="flex items-center gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded font-mono text-[10px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${info.role}</span>
-            </div>
+        <div class="peer-avatar flex flex-col items-center justify-center gap-2">
+          ${avatarCircle}
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${info.role || 'Thành viên'}</span>
           </div>
+        </div>
 
-          <div class="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-xs text-white">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="peer-name">${info.name}</span>
-            <i class="peer-mic-icon fa-solid fa-microphone text-[10px] text-slate-300 ml-1"></i>
-          </div>
-        `;
+        <div class="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-xs text-white">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="peer-name">${info.name}</span>
+          <i class="peer-mic-icon fa-solid fa-microphone text-[10px] text-slate-300 ml-1"></i>
+        </div>
+      `;
 
-        if (copilotTile && copilotTile.parentNode === videoStage) {
-          videoStage.insertBefore(tile, copilotTile);
-        } else {
-          videoStage.appendChild(tile);
-        }
-        remoteTiles.set(peerId, tile);
+      if (copilotTile && copilotTile.parentNode === videoStage) {
+        videoStage.insertBefore(tile, copilotTile);
+      } else {
+        videoStage.appendChild(tile);
       }
+      remoteTiles.set(peerId, tile);
+    } else {
+      const nameEl = tile.querySelector('.peer-name');
+      if (nameEl) nameEl.innerText = info.name;
+    }
 
+    if (stream) {
       const video = tile.querySelector('video');
       const avatar = tile.querySelector('.peer-avatar');
-      if (video && stream) {
+      if (video) {
         video.srcObject = stream;
-
-        const syncStreamState = () => {
-          const peerInfo = peerMetadata.get(peerId);
-          const isCamOn = peerInfo ? !!peerInfo.isCamOn : false;
-          if (isCamOn) {
-            video.classList.remove('hidden');
-            if (avatar) avatar.classList.add('hidden');
-          } else {
-            video.classList.add('hidden');
-            if (avatar) avatar.classList.remove('hidden');
-          }
-        };
-
-        syncStreamState();
+        const isCamOn = !!info.isCamOn;
+        if (isCamOn) {
+          video.classList.remove('hidden');
+          if (avatar) avatar.classList.add('hidden');
+        } else {
+          video.classList.add('hidden');
+          if (avatar) avatar.classList.remove('hidden');
+        }
       }
+    }
+
+    return tile;
+  }
+
+  function removePeerTile(peerId) {
+    const tile = remoteTiles.get(peerId);
+    if (tile) {
+      tile.remove();
+      remoteTiles.delete(peerId);
+    }
+  }
+
+  const onStreamUpdate = (action, peerId, stream) => {
+    if (action === 'add') {
+      ensurePeerTile(peerId, stream);
     } else if (action === 'remove') {
-      const tile = remoteTiles.get(peerId);
-      if (tile) {
-        tile.remove();
-        remoteTiles.delete(peerId);
-      }
+      removePeerTile(peerId);
       peerMetadata.delete(peerId);
       updateMembersList();
     }
@@ -177,7 +220,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Socket: User Metadata & Speaking/Camera Synchronization
   socket.on('room-joined', (data) => {
     const { yourId, peers, advisorHistory } = data;
-    if (peers) peers.forEach(p => peerMetadata.set(p.id, p));
+    if (peers) {
+      peers.forEach(p => {
+        peerMetadata.set(p.id, p);
+        ensurePeerTile(p.id, null);
+      });
+    }
     updateMembersList();
 
     // Đồng bộ toàn bộ lịch sử Cố Vấn AI cho thành viên mới vào phòng
@@ -194,6 +242,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   socket.on('peer-joined', (peer) => {
     peerMetadata.set(peer.id, peer);
+    ensurePeerTile(peer.id, null);
+    updateMembersList();
+  });
+
+  socket.on('peer-left', ({ peerId }) => {
+    removePeerTile(peerId);
+    peerMetadata.delete(peerId);
     updateMembersList();
   });
 
@@ -1028,7 +1083,7 @@ diff --git a/config/db.js b/config/db.js
   window.copyMeetingLink = function() {
     const meetUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}`;
     navigator.clipboard.writeText(meetUrl);
-    alert('Đã sao chép liên kết phòng họp vào bộ nhớ tạm: ' + meetUrl);
+    alert(`Đã sao chép liên kết phòng họp:\n\n🔗 ${meetUrl}\n🔑 Mã phòng: ${roomId}\n\nBất kỳ ai nhập mã "${roomId}" hoặc nhấn vào liên kết trên đều sẽ vào chung phòng họp với bạn!`);
   };
 
   window.leaveCall = function() {

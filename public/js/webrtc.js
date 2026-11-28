@@ -152,6 +152,12 @@ class WebRTCManager {
       try {
         if (signalData.type === 'offer') {
           await pc.setRemoteDescription(new RTCSessionDescription(signalData));
+          if (pc._pendingCandidates && pc._pendingCandidates.length > 0) {
+            for (const cand of pc._pendingCandidates) {
+              try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+            }
+            pc._pendingCandidates = [];
+          }
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           this.socket.emit('signal', {
@@ -160,9 +166,20 @@ class WebRTCManager {
           });
         } else if (signalData.type === 'answer') {
           await pc.setRemoteDescription(new RTCSessionDescription(signalData));
+          if (pc._pendingCandidates && pc._pendingCandidates.length > 0) {
+            for (const cand of pc._pendingCandidates) {
+              try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+            }
+            pc._pendingCandidates = [];
+          }
         } else if (signalData.candidate) {
           try {
-            await pc.addIceCandidate(new RTCIceCandidate(signalData.candidate));
+            if (pc.remoteDescription && pc.remoteDescription.type) {
+              await pc.addIceCandidate(new RTCIceCandidate(signalData.candidate));
+            } else {
+              if (!pc._pendingCandidates) pc._pendingCandidates = [];
+              pc._pendingCandidates.push(signalData.candidate);
+            }
           } catch (e) {
             console.warn('[WebRTC] Error adding ICE candidate:', e);
           }

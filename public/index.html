@@ -1134,6 +1134,31 @@
       return `${r(3)}-${r(4)}-${r(3)}`;
     }
 
+    function cleanRoomInput(val) {
+      if (!val) return '';
+      let clean = val.trim();
+      // Handle full or relative URLs (e.g., http://localhost:5000/room?room=abc, localhost:5000/room?room=abc, /room?room=abc)
+      if (clean.includes('/room')) {
+        try {
+          const fullUrl = clean.startsWith('http') ? clean : (clean.startsWith('/') ? `${window.location.origin}${clean}` : `http://${clean}`);
+          const parsed = new URL(fullUrl);
+          const r = parsed.searchParams.get('room');
+          if (r) {
+            clean = r;
+          } else if (parsed.search.length > 1) {
+            clean = parsed.search.slice(1).split('&')[0];
+          }
+        } catch (e) {}
+      }
+      // Strip room= or ?room= parameter name remnants
+      clean = clean.replace(/^[?&]?room=/, '');
+      // Strip 'room-' prefix if user or link included it
+      clean = clean.replace(/^room-/, '');
+      // Keep only clean alphanumeric and hyphen characters, convert to lowercase
+      clean = clean.replace(/[^a-zA-Z0-9\-]/g, '').toLowerCase();
+      return clean;
+    }
+
     function startInstantMeeting() {
       if (!checkGatedAuth()) return;
       const code = generateCode();
@@ -1146,13 +1171,13 @@
       const code = generateCode();
       const link = `${window.location.origin}/room?room=${code}`;
       navigator.clipboard.writeText(link);
-      alert(`Đã tạo liên kết cuộc họp:\n${link}\n\nĐường dẫn đã được sao chép vào bộ nhớ tạm để gửi nhóm.`);
+      alert(`Đã tạo liên kết cuộc họp mới:\n\n🔗 ${link}\n🔑 Mã phòng: ${code}\n\nĐường dẫn đã được sao chép vào bộ nhớ tạm. Hãy gửi liên kết này cho các thành viên trong nhóm để cùng vào phòng!`);
     }
 
     function quickFillCode(code) {
       const input = document.getElementById('inputMeetingCode');
       if (input) {
-        input.value = code;
+        input.value = cleanRoomInput(code);
         input.focus();
       }
     }
@@ -1160,21 +1185,17 @@
     function joinMeetingFromInput() {
       if (!checkGatedAuth()) return;
       const input = document.getElementById('inputMeetingCode');
-      let val = input ? input.value.trim() : '';
-      if (!val) {
+      let rawVal = input ? input.value.trim() : '';
+      if (!rawVal) {
         input?.focus();
-        return alert('Vui lòng nhập mã phòng hoặc đường liên kết!');
+        return alert('Vui lòng nhập mã phòng hoặc dán đường liên kết phòng họp!');
       }
 
-      try {
-        if (val.startsWith('http://') || val.startsWith('https://')) {
-          const url = new URL(val);
-          const r = url.searchParams.get('room');
-          if (r) val = r;
-        }
-      } catch (e) {}
+      const val = cleanRoomInput(rawVal);
+      if (!val) {
+        return alert('Mã phòng hoặc liên kết không hợp lệ. Vui lòng kiểm tra lại!');
+      }
 
-      val = val.replace(/[^a-zA-Z0-9\-_]/g, '');
       const u = getStoredAuthUser();
       window.location.href = `/room?room=${encodeURIComponent(val)}&name=${encodeURIComponent(u.name)}&role=${encodeURIComponent(u.role)}`;
     }
