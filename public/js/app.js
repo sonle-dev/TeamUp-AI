@@ -74,30 +74,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  // Helper: Vibrant gradient palette for avatars
-  const avatarGradients = [
-    'bg-gradient-to-tr from-cyan-600 to-blue-600',
-    'bg-gradient-to-tr from-amber-600 to-rose-600',
-    'bg-gradient-to-tr from-emerald-600 to-teal-600',
-    'bg-gradient-to-tr from-purple-600 to-indigo-600',
-    'bg-gradient-to-tr from-fuchsia-600 to-pink-600',
-    'bg-gradient-to-tr from-indigo-600 to-violet-600'
+  // Single Source of Truth for Deterministic, Standardized Avatar Colors
+  const avatarColorPalette = [
+    { bg: '#1a73e8', text: '#ffffff' }, // Google Blue
+    { bg: '#0d9488', text: '#ffffff' }, // Teal
+    { bg: '#7c3aed', text: '#ffffff' }, // Violet / Purple
+    { bg: '#ea580c', text: '#ffffff' }, // Orange
+    { bg: '#059669', text: '#ffffff' }, // Emerald
+    { bg: '#d97706', text: '#ffffff' }, // Amber
+    { bg: '#2563eb', text: '#ffffff' }, // Royal Blue
+    { bg: '#4f46e5', text: '#ffffff' }, // Indigo
+    { bg: '#0891b2', text: '#ffffff' }  // Cyan
   ];
-  function getAvatarGradient(id) {
+
+  function getUserAvatarColor(identifier) {
+    if (!identifier) return avatarColorPalette[0];
     let hash = 0;
-    for (let i = 0; i < (id || '').length; i++) {
-      hash = id.charCodeAt(i) + ((hash << 5) - hash);
+    const str = String(identifier).trim().toLowerCase();
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
-    const idx = Math.abs(hash) % avatarGradients.length;
-    return avatarGradients[idx];
+    const idx = Math.abs(hash) % avatarColorPalette.length;
+    return avatarColorPalette[idx];
   }
 
   // Update Local User Tile in UI
   const localAvatarBadge = document.getElementById('localAvatarBadge');
   if (localAvatarBadge) {
     if (userAvatar) {
+      localAvatarBadge.style.backgroundColor = 'transparent';
       localAvatarBadge.innerHTML = `<img src="${userAvatar}" alt="${userName}" class="w-full h-full object-cover rounded-full">`;
     } else {
+      const myColor = getUserAvatarColor(userName);
+      localAvatarBadge.style.backgroundColor = myColor.bg;
+      localAvatarBadge.style.color = myColor.text;
       localAvatarBadge.innerHTML = `<span id="localInitials">${getInitials(userName)}</span>`;
     }
   }
@@ -138,10 +148,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     let tile = remoteTiles.get(peerId);
     const info = peerMetadata.get(peerId) || { name: `Thành viên (${peerId.slice(0, 5)})`, role: 'Thành viên', avatar: '', isCamOn: false, isMicOn: true };
     const initials = getInitials(info.name);
-    const gradient = getAvatarGradient(peerId);
+    const peerColor = getUserAvatarColor(info.name);
     const avatarCircle = info.avatar
       ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
-      : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full ${gradient} flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">${initials}</div>`;
+      : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10" style="background-color: ${peerColor.bg}; color: ${peerColor.text};">${initials}</div>`;
 
     if (!tile) {
       tile = document.createElement('div');
@@ -623,9 +633,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const msgEl = document.createElement('div');
     msgEl.className = `flex gap-2.5 ${isMe ? 'flex-row-reverse' : ''} text-xs`;
     
+    const senderColor = getUserAvatarColor(item.senderName);
     const avatarHtml = item.senderAvatar 
       ? `<img src="${item.senderAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0">`
-      : `<div class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">${getInitials(item.senderName)}</div>`;
+      : `<div class="w-7 h-7 rounded-full text-white flex items-center justify-center font-bold text-[10px] shrink-0" style="background-color: ${senderColor.bg}; color: ${senderColor.text};">${getInitials(item.senderName)}</div>`;
 
     function escapeHtml(str) {
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -676,9 +687,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (countBadge) countBadge.innerText = `${allMembers.length} người`;
 
     container.innerHTML = allMembers.map(m => {
+      const memberColor = getUserAvatarColor(m.name);
       const avatarHtml = m.avatar 
         ? `<img src="${m.avatar}" class="w-9 h-9 rounded-full object-cover shrink-0">`
-        : `<div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">${getInitials(m.name)}</div>`;
+        : `<div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${memberColor.bg}; color: ${memberColor.text};">${getInitials(m.name)}</div>`;
 
       return `
         <div class="flex items-center justify-between p-2.5 rounded-xl border border-[#3c4043] bg-[#292a2d]/60 text-xs">
@@ -893,9 +905,10 @@ diff --git a/config/db.js b/config/db.js
         ? 'flex justify-end gap-2 items-start select-text animate-in fade-in duration-150'
         : 'flex justify-start gap-2 items-start select-text animate-in fade-in duration-150';
 
+      const advisorUserColor = getUserAvatarColor(item.senderName);
       const avatarHtml = item.senderAvatar 
         ? `<img src="${item.senderAvatar}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5 border border-white/20">`
-        : `<div class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-600 to-blue-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0 mt-0.5">${item.senderName ? item.senderName.slice(0, 2).toUpperCase() : 'TU'}</div>`;
+        : `<div class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 mt-0.5" style="background-color: ${advisorUserColor.bg}; color: ${advisorUserColor.text};">${getInitials(item.senderName)}</div>`;
 
       if (isMe) {
         userMsgEl.innerHTML = `
