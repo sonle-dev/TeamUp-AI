@@ -13,8 +13,8 @@ class KanbanBoard {
   }
 
   init() {
-    // Load local storage initial tasks if any
-    const saved = localStorage.getItem('teamup_kanban_tasks');
+    // Load local storage initial tasks for this room if any
+    const saved = localStorage.getItem(`teamup_kanban_tasks_${this.roomId}`) || localStorage.getItem('teamup_kanban_tasks');
     if (saved) {
       try {
         this.tasks = JSON.parse(saved);
@@ -26,30 +26,44 @@ class KanbanBoard {
     if (this.socket) {
       this.socket.on('kanban-synced', (remoteTasks) => {
         this.tasks = remoteTasks;
-        localStorage.setItem('teamup_kanban_tasks', JSON.stringify(this.tasks));
+        localStorage.setItem(`teamup_kanban_tasks_${this.roomId}`, JSON.stringify(this.tasks));
         this.render();
+        this.flashSavedBadge();
       });
 
       this.socket.on('room-joined', ({ tasks }) => {
         if (tasks && tasks.length > 0) {
           this.tasks = tasks;
-          localStorage.setItem('teamup_kanban_tasks', JSON.stringify(this.tasks));
+          localStorage.setItem(`teamup_kanban_tasks_${this.roomId}`, JSON.stringify(this.tasks));
           this.render();
+          this.flashSavedBadge();
         } else if (this.tasks && this.tasks.length > 0) {
           // If room on server is fresh and has no tasks, sync local initial tasks so all peers see them
           this.socket.emit('update-kanban', {
             roomId: this.roomId,
             tasks: this.tasks
           });
+          this.flashSavedBadge();
         }
       });
     }
   }
 
+  flashSavedBadge() {
+    const el = document.getElementById('kanbanSaveBadge');
+    if (el) {
+      el.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i> Đã lưu';
+      setTimeout(() => {
+        el.innerHTML = '<i class="fa-solid fa-cloud-arrow-up text-[10px]"></i> Đã lưu';
+      }, 2500);
+    }
+  }
+
   setTasks(newTasks, sync = true) {
     this.tasks = newTasks;
-    localStorage.setItem('teamup_kanban_tasks', JSON.stringify(this.tasks));
+    localStorage.setItem(`teamup_kanban_tasks_${this.roomId}`, JSON.stringify(this.tasks));
     this.render();
+    this.flashSavedBadge();
 
     if (sync && this.socket) {
       this.socket.emit('update-kanban', {

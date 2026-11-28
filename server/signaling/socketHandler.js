@@ -1,12 +1,50 @@
 /**
  * TeamUp AI - WebRTC Multi-Peer Mesh Signaling & Room Management
  */
+const fs = require('fs');
+const path = require('path');
 const { callGeminiApi } = require('../routes/ai');
 
 function cleanRoomId(raw) {
   if (!raw || typeof raw !== 'string') return 'teamup-dev-warroom';
   let c = raw.trim().toLowerCase().replace(/^room-/, '').replace(/[^a-z0-9\-]/g, '');
   return c || 'teamup-dev-warroom';
+}
+
+function getRoomFilePath(roomId) {
+  const dir = path.join(__dirname, '../data/rooms');
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, `${roomId}.json`);
+}
+
+function loadRoomData(roomId) {
+  try {
+    const filePath = getRoomFilePath(roomId);
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    }
+  } catch (e) {
+    console.warn(`[Room Store] Error reading ${roomId}:`, e.message);
+  }
+  return null;
+}
+
+function saveRoomData(roomId, data) {
+  try {
+    const filePath = getRoomFilePath(roomId);
+    const payload = {
+      roomId,
+      tasks: data.tasks || [],
+      deadline: data.deadline || 'Hạn nộp: Còn 5 ngày',
+      deadlineDate: data.deadlineDate || null,
+      deadlineGoal: data.deadlineGoal || null,
+      advisorHistory: data.advisorHistory || [],
+      updatedAt: new Date().toISOString()
+    };
+    fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf8');
+  } catch (e) {
+    console.error(`[Room Store] Error saving room ${roomId}:`, e.message);
+  }
 }
 
 module.exports = function setupSignaling(io) {
@@ -22,15 +60,22 @@ module.exports = function setupSignaling(io) {
       socket.join(roomId);
 
       if (!rooms.has(roomId)) {
+        const persisted = loadRoomData(roomId);
         rooms.set(roomId, {
           hostId: socket.id,
           hostName: userName || 'Chủ phòng',
           members: new Map(),
-          tasks: [],
-          advisorHistory: [],
+          tasks: persisted ? (persisted.tasks || []) : [],
+          deadline: persisted ? (persisted.deadline || 'Hạn nộp: Còn 5 ngày') : 'Hạn nộp: Còn 5 ngày',
+          deadlineDate: persisted ? persisted.deadlineDate : null,
+          deadlineGoal: persisted ? persisted.deadlineGoal : null,
+          advisorHistory: persisted ? (persisted.advisorHistory || []) : [],
           pomoState: { seconds: 25 * 60, isRunning: false },
           cleanupTimer: null
         });
+        if (persisted) {
+          console.log(`[Room Store] Restored ${persisted.tasks.length} task(s) and history for room ${roomId}`);
+        }
       }
 
       const room = rooms.get(roomId);
@@ -100,6 +145,7 @@ module.exports = function setupSignaling(io) {
         room.deadline = deadline;
         room.deadlineDate = date;
         room.deadlineGoal = goal;
+        saveRoomData(roomId, room);
         socket.to(roomId).emit('deadline-updated', { deadline, date, goal, by: socket.id });
       }
     });
@@ -130,6 +176,7 @@ module.exports = function setupSignaling(io) {
       const room = rooms.get(roomId);
       if (room) {
         room.tasks = tasks;
+        saveRoomData(roomId, room);
         socket.to(roomId).emit('kanban-synced', tasks);
       }
     });
@@ -207,6 +254,7 @@ module.exports = function setupSignaling(io) {
       if (room) {
         room.advisorHistory = room.advisorHistory || [];
         room.advisorHistory.push(userItem);
+        saveRoomData(roomId, room);
       }
 
       io.in(roomId).emit('advisor-msg-received', userItem);
@@ -252,6 +300,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
 
         if (room) {
           room.advisorHistory.push(aiItem);
+          saveRoomData(roomId, room);
         }
 
         io.in(roomId).emit('advisor-thinking', { isThinking: false });
@@ -318,7 +367,10 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
     socket.on('clear-advisor-chat', ({ roomId: rawRoomId }) => {
       const roomId = cleanRoomId(rawRoomId);
       const room = rooms.get(roomId);
-      if (room) room.advisorHistory = [];
+      if (room) {
+        room.advisorHistory = [];
+        saveRoomData(roomId, room);
+      }
       io.in(roomId).emit('advisor-chat-cleared');
     });
 
