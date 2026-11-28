@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const peerColor = getUserAvatarColor(info.name);
     const isPeerHost = (peerId === currentHostId) || (info && !!info.isHost);
     const roleBadgeHtml = isPeerHost
-      ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-amber-500/40 bg-amber-500/15 text-amber-300 font-semibold flex items-center gap-1 shadow-sm">👑 Chủ phòng</span>`
+      ? `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-amber-500/40 bg-amber-500/15 text-amber-300 font-semibold flex items-center gap-1 shadow-sm">Chủ phòng</span>`
       : `<span class="px-2 py-0.5 rounded font-mono text-[10px] border border-[#3c4043] bg-white/5 text-slate-300">Thành viên</span>`;
 
     const avatarCircle = info.avatar
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Update local user tag with Host badge
     if (localUserTagEl) {
       const hostPill = isCurrentHost
-        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Chủ phòng</span>'
         : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-700/60 text-slate-300 border border-slate-600/40">Thành viên</span>';
       localUserTagEl.innerHTML = `<span class="font-medium">${userName} (Bạn)</span> ${hostPill}`;
     }
@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     isCurrentHost = (socket.id === hostId);
     if (localUserTagEl) {
       const hostPill = isCurrentHost
-        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Chủ phòng</span>'
         : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-700/60 text-slate-300 border border-slate-600/40">Thành viên</span>';
       localUserTagEl.innerHTML = `<span class="font-medium">${userName} (Bạn)</span> ${hostPill}`;
     }
@@ -324,7 +324,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     updateMembersList();
-    alert(`👑 Quyền Chủ phòng đã được chuyển giao cho ${isCurrentHost ? 'bạn' : hostName}.`);
+    alert(`Quyền Chủ phòng đã được chuyển giao cho ${isCurrentHost ? 'bạn' : hostName}.`);
   });
 
   socket.on('peer-joined', (peer) => {
@@ -773,7 +773,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         : `<div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${memberColor.bg}; color: ${memberColor.text};">${getInitials(m.name)}</div>`;
 
       const roleBadge = m.isHost
-        ? '<span class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">👑 Chủ phòng</span>'
+        ? '<span class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">Chủ phòng</span>'
         : '<span class="text-[10px] text-slate-400 font-mono">Thành viên</span>';
 
       // Host control actions for remote members
