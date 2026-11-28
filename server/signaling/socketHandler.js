@@ -18,6 +18,7 @@ module.exports = function setupSignaling(io) {
         rooms.set(roomId, {
           members: new Map(),
           tasks: [],
+          advisorHistory: [],
           pomoState: { seconds: 25 * 60, isRunning: false }
         });
       }
@@ -46,6 +47,7 @@ module.exports = function setupSignaling(io) {
         peers: existingPeers,
         tasks: room.tasks,
         deadline: room.deadline || 'Hạn nộp: Còn 5 ngày',
+        advisorHistory: room.advisorHistory || [],
         pomoState: room.pomoState
       });
 
@@ -165,6 +167,12 @@ module.exports = function setupSignaling(io) {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
 
+      const room = rooms.get(roomId);
+      if (room) {
+        room.advisorHistory = room.advisorHistory || [];
+        room.advisorHistory.push(userItem);
+      }
+
       io.in(roomId).emit('advisor-msg-received', userItem);
 
       // 2. Broadcast thinking status
@@ -206,6 +214,10 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         };
 
+        if (room) {
+          room.advisorHistory.push(aiItem);
+        }
+
         io.in(roomId).emit('advisor-thinking', { isThinking: false });
         io.in(roomId).emit('advisor-msg-received', aiItem);
       } catch (err) {
@@ -213,8 +225,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
         const errMsg = (err.name === 'AbortError' || err.message.includes('aborted'))
           ? 'Quá trình phân tích chuyên sâu kéo dài quá thời gian chờ (timeout). Vui lòng gửi lại câu hỏi để AI thử lại nhé!'
           : err.message;
-        io.in(roomId).emit('advisor-thinking', { isThinking: false });
-        io.in(roomId).emit('advisor-msg-received', {
+        const errAiItem = {
           id: 'adv_ai_err_' + Date.now(),
           isAi: true,
           senderName: 'Cố Vấn Kỹ Thuật AI',
@@ -222,8 +233,18 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           senderAvatar: '',
           message: `⚠️ ${errMsg}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
+        };
+        if (room) room.advisorHistory.push(errAiItem);
+        io.in(roomId).emit('advisor-thinking', { isThinking: false });
+        io.in(roomId).emit('advisor-msg-received', errAiItem);
       }
+    });
+
+    // Clear Advisor Live Chat History
+    socket.on('clear-advisor-chat', ({ roomId }) => {
+      const room = rooms.get(roomId);
+      if (room) room.advisorHistory = [];
+      io.in(roomId).emit('advisor-chat-cleared');
     });
 
     // User leaves / disconnects

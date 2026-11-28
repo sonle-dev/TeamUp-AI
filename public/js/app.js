@@ -175,9 +175,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   await webrtc.initLocalStream();
 
   // Socket: User Metadata & Speaking/Camera Synchronization
-  socket.on('room-joined', ({ yourId, peers }) => {
-    peers.forEach(p => peerMetadata.set(p.id, p));
+  socket.on('room-joined', (data) => {
+    const { yourId, peers, advisorHistory } = data;
+    if (peers) peers.forEach(p => peerMetadata.set(p.id, p));
     updateMembersList();
+
+    // Đồng bộ toàn bộ lịch sử Cố Vấn AI cho thành viên mới vào phòng
+    if (advisorHistory && advisorHistory.length > 0) {
+      setTimeout(() => {
+        advisorHistory.forEach(item => {
+          if (typeof renderAdvisorMessage === 'function') {
+            renderAdvisorMessage(item);
+          }
+        });
+      }, 100);
+    }
   });
 
   socket.on('peer-joined', (peer) => {
@@ -907,6 +919,12 @@ diff --git a/config/db.js b/config/db.js
   };
 
   window.resetAdvisorChat = function() {
+    if (confirm('Làm mới đoạn chat Cố Vấn AI cho cả phòng?')) {
+      socket.emit('clear-advisor-chat', { roomId });
+    }
+  };
+
+  socket.on('advisor-chat-cleared', () => {
     const defaultView = document.getElementById('advisorDefaultView');
     const messagesContainer = document.getElementById('advisorChatMessages');
     const btnReset = document.getElementById('btnResetAdvisorChat');
@@ -919,7 +937,7 @@ diff --git a/config/db.js b/config/db.js
       input.value = '';
       input.focus();
     }
-  };
+  });
 
   window.copyAdvisorAnswer = function() {
     const lastAns = document.querySelector('#advisorChatMessages [id^="ans_"]');
