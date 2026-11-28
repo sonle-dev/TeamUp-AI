@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const localAvatarBadge = document.getElementById('localAvatarBadge');
   if (localAvatarBadge) {
     if (userAvatar) {
-      localAvatarBadge.innerHTML = `<img src="${userAvatar}" alt="${userName}" class="w-full h-full object-cover">`;
+      localAvatarBadge.innerHTML = `<img src="${userAvatar}" alt="${userName}" class="w-full h-full object-cover rounded-full">`;
     } else {
       localAvatarBadge.innerHTML = `<span id="localInitials">${getInitials(userName)}</span>`;
     }
@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const initials = getInitials(info.name);
       const gradient = getAvatarGradient(peerId);
       const avatarCircle = info.avatar
-        ? `<div class="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-xl ring-4 overflow-hidden" style="ring-color: var(--border-color);"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover"></div>`
-        : `<div class="w-24 h-24 rounded-full ${gradient} flex items-center justify-center text-3xl font-bold text-white shadow-xl ring-4" style="ring-color: var(--border-color);">${initials}</div>`;
+        ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
+        : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full ${gradient} flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">${initials}</div>`;
 
       if (!tile) {
         tile = document.createElement('div');
@@ -117,12 +117,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         tile.innerHTML = `
           <video autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
-          <div class="peer-avatar flex flex-col items-center justify-center gap-3">
+          <div class="peer-avatar flex flex-col items-center justify-center gap-2">
             ${avatarCircle}
-            <div class="flex items-center gap-1.5 text-xs" style="color: var(--text-sub);">
+            <div class="flex items-center gap-1.5 text-xs">
               <span class="px-2 py-0.5 rounded font-mono text-[10px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${info.role}</span>
             </div>
-            <span class="text-xs font-medium peer-cam-status" style="color: var(--text-sub);">Camera đang tắt</span>
           </div>
 
           <div class="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-xs text-white">
