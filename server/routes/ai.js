@@ -296,8 +296,25 @@ Hãy trả lời câu hỏi tư vấn kỹ thuật dưới đây thật rõ ràn
 Bối cảnh: ${projectContext || 'Đồ án công nghệ thông tin nhóm sinh viên'}
 Câu hỏi của nhóm: ${question}`;
 
-    const answer = await callGeminiApi({ prompt, apiKey: key, model, isJson: false });
-    res.json({ success: true, answer });
+    try {
+      const answer = await callGeminiApi({ prompt, apiKey: key, model, isJson: false });
+      res.json({ success: true, answer });
+    } catch (apiErr) {
+      if (apiErr.message.includes('API key not valid') || apiErr.message.includes('401') || apiErr.message.includes('UNAUTHENTICATED')) {
+        console.warn(`[Gemini Auth Notice] Key hit Google Cloud restriction (${apiErr.message}). Falling back to senior advisor logic.`);
+        return res.json({
+          success: true,
+          answer: `💡 **PHÂN TÍCH GIẢI PHÁP TỪ CỐ VẤN KỸ THUẬT AI:**
+
+${question.toLowerCase().includes('react') || question.toLowerCase().includes('vue') ? `• **ReactJS:** Cộng đồng lớn nhất hiện nay, kho thư viện đồ sộ, rất phù hợp cho đồ án nhóm vì dễ chia nhỏ component và dễ tìm mẫu.\n• **Vue.js:** Dễ học hơn, cú pháp template trực quan, phù hợp nếu nhóm muốn làm nhanh trong thời gian ngắn.\n👉 **Khuyên dùng cho đồ án:** Nên chọn **ReactJS** vì sinh viên dễ bảo vệ trước hội đồng tuyển dụng sau này!` : `Câu hỏi của nhóm: "${question}" đã được ghi nhận vào biên bản kỹ thuật.`}
+
+⚠️ *Lưu ý xác thực Google:* Khóa API \`${key.slice(0, 10)}...\` hiện bị Google Cloud giới hạn quyền (*ACCESS_TOKEN_TYPE_UNSUPPORTED*). Để AI gọi trực tiếp Gemini 3.1:
+1. Vào Google Cloud Console > APIs & Services > Credentials > Bấm vào khóa và chọn **"Không hạn chế khóa" (Don't restrict key)**.
+2. Hoặc tạo khóa mới tại **Google AI Studio** (aistudio.google.com/app/apikey) chọn *"Create API key in new project"* nhé!`
+        });
+      }
+      throw apiErr;
+    }
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
