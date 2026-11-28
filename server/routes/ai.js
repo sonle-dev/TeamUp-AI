@@ -22,7 +22,10 @@ async function callGeminiApi({ prompt, apiKey, model = 'gemini-3.1-flash-lite', 
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify(payload),
       signal: controller.signal
     });
