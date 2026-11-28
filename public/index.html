@@ -51,17 +51,10 @@
       <!-- Auth State Control (Guest vs Authenticated User) -->
       <div class="relative">
         
-        <!-- STATE 1: GUEST (NOT LOGGED IN) - Sleek Google Sign-In Button -->
-        <div id="authGuestBar">
-          <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-full border border-[#5f6368] hover:border-[#8ab4f8] hover:bg-white/5 text-white font-medium text-xs flex items-center gap-2.5 transition shadow-sm">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-            </svg>
-            <span>Đăng nhập</span>
-          </button>
+        <!-- STATE 0: MANDATORY AUTH REQUIRED BADGE (when guest / not logged in) -->
+        <div id="authRequiredBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 font-medium text-xs">
+          <i class="fa-solid fa-shield-halved text-xs"></i>
+          <span>Cổng xác thực an toàn</span>
         </div>
 
         <!-- STATE 2: AUTHENTICATED USER (LOGGED IN) - Sleek Google Profile Pill -->
@@ -91,7 +84,7 @@
             </div>
 
             <div class="space-y-1 text-xs">
-              <button onclick="openAuthModal('login')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-2.5 transition">
+              <button onclick="handleSwitchAccount()" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-white/5 text-slate-200 flex items-center gap-2.5 transition">
                 <i class="fa-solid fa-users-gear text-slate-400 w-4 text-center"></i>
                 <span>Chuyển tài khoản khác</span>
               </button>
@@ -108,8 +101,128 @@
     </div>
   </header>
 
-  <!-- MAIN CONTAINER: TWO-COLUMN CLEAN WORKSPACE -->
-  <main class="flex-1 max-w-7xl mx-auto w-full px-6 sm:px-12 py-8 flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16 overflow-y-auto">
+  <!-- MANDATORY AUTHENTICATION GATEWAY (Visible ONLY when user is NOT logged in) -->
+  <section id="authGatewayView" class="flex-1 flex items-center justify-center p-6 w-full max-w-md mx-auto select-none my-auto">
+    <div class="w-full rounded-3xl border border-[#3c4043] p-7 shadow-2xl relative space-y-5" style="background-color: #202124;">
+      
+      <!-- Brand & Header -->
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1a73e8] to-[#1557b0] mx-auto flex items-center justify-center text-white text-2xl font-bold shadow-lg">
+          <i class="fa-solid fa-video"></i>
+        </div>
+        <h2 class="text-xl font-bold text-white tracking-tight">Chào mừng đến với TeamUp AI</h2>
+        <p class="text-xs text-[#9aa0a6] leading-relaxed">
+          Nền tảng họp trực tuyến bảo mật WebRTC P2P & Điều phối đồ án AI.<br>Vui lòng đăng nhập hoặc tạo tài khoản để sử dụng hệ thống.
+        </p>
+      </div>
+
+      <!-- Real Google One-Click Sign-In Button -->
+      <div class="w-full pt-1">
+        <button onclick="handleGoogleSignInPrompt()" type="button" class="w-full py-3 px-4 rounded-2xl border border-[#5f6368] hover:border-[#8ab4f8] hover:bg-white/5 flex items-center justify-center gap-3 text-white text-xs font-semibold shadow transition bg-[#28292a]">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Đăng nhập bằng tài khoản Google</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative flex items-center justify-center my-1">
+        <div class="border-t w-full border-[#3c4043]"></div>
+        <span class="bg-[#202124] px-3 text-[11px] text-slate-400 absolute">hoặc tiếp tục với email</span>
+      </div>
+
+      <!-- Tab Switcher (Đăng nhập / Đăng ký) -->
+      <div class="flex rounded-xl border border-[#3c4043] p-1 bg-[#28292a]">
+        <button onclick="switchAuthTab('login')" id="tabBtnLogin" class="flex-1 py-1.5 rounded-lg font-semibold text-xs text-white bg-[#1a73e8] transition">
+          Đăng nhập
+        </button>
+        <button onclick="switchAuthTab('register')" id="tabBtnRegister" class="flex-1 py-1.5 rounded-lg font-semibold text-xs text-slate-400 hover:text-white transition">
+          Đăng ký tài khoản
+        </button>
+      </div>
+
+      <!-- Alert Message Box -->
+      <div id="authAlertBox" class="hidden p-3 rounded-xl border text-xs"></div>
+
+      <!-- FORM 1: LOGIN -->
+      <form id="formLogin" onsubmit="submitLogin(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-medium mb-1 text-slate-300">Địa chỉ Email:</label>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
+            <i class="fa-solid fa-envelope text-slate-400 text-xs"></i>
+            <input type="email" id="loginEmail" required placeholder="name@example.com" value="sonle.dev@gmail.com"
+              class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="font-medium text-slate-300">Mật khẩu:</label>
+            <span class="text-[10px] text-slate-400">Gợi ý: 123456</span>
+          </div>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
+            <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
+            <input type="password" id="loginPassword" required placeholder="••••••••" value="123456"
+              class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
+          </div>
+        </div>
+
+        <button type="submit" id="btnLoginSubmit" class="w-full py-3 rounded-xl bg-[#1a73e8] hover:bg-[#1b66c9] font-semibold text-xs text-white shadow-md transition flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+          <span>Đăng nhập ngay</span>
+        </button>
+      </form>
+
+      <!-- FORM 2: REGISTER -->
+      <form id="formRegister" onsubmit="submitRegister(event)" class="space-y-3.5 text-xs hidden">
+        <div>
+          <label class="block font-medium mb-1 text-slate-300">Họ và tên của bạn:</label>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
+            <i class="fa-solid fa-user text-slate-400 text-xs"></i>
+            <input type="text" id="regName" required placeholder="Ví dụ: Hoàng Minh" 
+              class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1 text-slate-300">Địa chỉ Email:</label>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
+            <i class="fa-solid fa-envelope text-slate-400 text-xs"></i>
+            <input type="email" id="regEmail" required placeholder="name@teamup.io" 
+              class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1 text-slate-300">Mật khẩu (ít nhất 6 ký tự):</label>
+          <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
+            <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
+            <input type="password" id="regPassword" required placeholder="Tối thiểu 6 ký tự..." 
+              class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
+          </div>
+        </div>
+
+        <button type="submit" id="btnRegisterSubmit" class="w-full py-3 rounded-xl bg-[#1a73e8] hover:bg-[#1b66c9] font-semibold text-xs text-white shadow-md transition flex items-center justify-center gap-2 mt-2">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span>Tạo tài khoản mới</span>
+        </button>
+      </form>
+
+      <!-- Security Notice -->
+      <div class="pt-2 text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+        <span>Phiên đăng nhập được lưu tự động cho các lần sau</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- MAIN CONTAINER: TWO-COLUMN CLEAN WORKSPACE (Hidden until authenticated) -->
+  <main id="mainAppView" class="hidden flex-1 max-w-7xl mx-auto w-full px-6 sm:px-12 py-8 flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16 overflow-y-auto">
     
     <!-- LEFT COLUMN: Room Controls & Hero Headline -->
     <div class="flex-1 max-w-xl space-y-6">
@@ -176,7 +289,7 @@
           <!-- Guest subtle hint -->
           <div id="identityGuestBox" class="flex items-center gap-2 text-xs text-slate-400">
             <i class="fa-solid fa-shield-halved text-[#8ab4f8]"></i>
-            <span>Bạn đang ở chế độ khách. <button onclick="openAuthModal('login')" class="text-[#8ab4f8] hover:underline font-medium">Đăng nhập tài khoản</button> để kích hoạt đầy đủ quyền tạo và lưu biên bản họp.</span>
+            <span>Bạn đang ở chế độ khách. <button onclick="handleSwitchAccount()" class="text-[#8ab4f8] hover:underline font-medium">Đăng nhập tài khoản</button> để kích hoạt đầy đủ quyền tạo và lưu biên bản họp.</span>
           </div>
 
           <!-- Authenticated Profile Card (Rendered when logged in) -->
@@ -194,7 +307,7 @@
                   <div id="identityUserEmail" class="text-[11px] text-slate-400 truncate">sonle.dev@gmail.com</div>
                 </div>
               </div>
-              <button onclick="openAuthModal('login')" class="text-xs text-[#8ab4f8] hover:underline">Đổi tài khoản</button>
+              <button onclick="handleSwitchAccount()" class="text-xs text-[#8ab4f8] hover:underline">Đổi tài khoản</button>
             </div>
           </div>
         </div>
@@ -315,126 +428,6 @@
       <span>Sẵn sàng (Port 5000)</span>
     </div>
   </footer>
-
-  <!-- AUTHENTICATION MODAL: LOGIN / REGISTER / GOOGLE SIGN-IN -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl border p-6 shadow-2xl relative space-y-4" style="background-color: var(--bg-panel); border-color: var(--border-color);">
-      
-      <!-- Modal Header -->
-      <div class="flex justify-between items-center pb-3 border-b" style="border-color: var(--border-color);">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-[#1a73e8] text-white flex items-center justify-center text-sm font-bold shadow-sm">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Đăng nhập tài khoản</h3>
-            <p class="text-[11px]" style="color: var(--text-sub);">Bắt buộc đăng nhập để tạo hoặc tham gia cuộc họp</p>
-          </div>
-        </div>
-        <button onclick="closeAuthModal()" class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/10 text-slate-400 hover:text-white transition">
-          <i class="fa-solid fa-xmark text-sm"></i>
-        </button>
-      </div>
-
-      <!-- Real Google Official One-Click Sign-In Button -->
-      <div id="googleBtnContainer" class="w-full">
-        <button onclick="handleGoogleSignInPrompt()" class="w-full py-2.5 px-4 rounded-xl border border-[#5f6368] hover:bg-white/5 flex items-center justify-center gap-3 text-white text-xs font-semibold shadow-sm transition">
-          <!-- Official Google 4-Color SVG Icon -->
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Đăng nhập bằng tài khoản Google thật</span>
-        </button>
-      </div>
-
-      <!-- Divider -->
-      <div class="relative flex items-center justify-center my-2">
-        <div class="border-t w-full" style="border-color: var(--border-color);"></div>
-        <span class="bg-[#202124] px-3 text-[11px] text-slate-400 absolute">hoặc sử dụng email</span>
-      </div>
-
-      <!-- Tab Switcher (Login / Register) -->
-      <div class="flex rounded-lg border p-1" style="background-color: var(--bg-card); border-color: var(--border-color);">
-        <button onclick="switchAuthTab('login')" id="tabBtnLogin" class="flex-1 py-1.5 rounded-md font-semibold text-xs text-white bg-[#1a73e8] transition">
-          Đăng nhập
-        </button>
-        <button onclick="switchAuthTab('register')" id="tabBtnRegister" class="flex-1 py-1.5 rounded-md font-semibold text-xs text-slate-400 hover:text-white transition">
-          Đăng ký tài khoản
-        </button>
-      </div>
-
-      <!-- Alert Message Box -->
-      <div id="authAlertBox" class="hidden p-2.5 rounded-lg border text-xs"></div>
-
-      <!-- FORM 1: LOGIN -->
-      <form id="formLogin" onsubmit="submitLogin(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-medium mb-1 text-slate-300">Địa chỉ Email:</label>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <i class="fa-solid fa-envelope text-slate-400 text-xs"></i>
-            <input type="email" id="loginEmail" required placeholder="name@example.com" 
-              class="w-full bg-transparent text-white focus:outline-none">
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="font-medium text-slate-300">Mật khẩu:</label>
-            <span class="text-[10px] text-slate-400">Tài khoản mẫu: sonle.dev@gmail.com / 123456</span>
-          </div>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
-            <input type="password" id="loginPassword" required placeholder="••••••••" 
-              class="w-full bg-transparent text-white focus:outline-none">
-          </div>
-        </div>
-
-        <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 rounded-lg btn-primary font-semibold text-xs shadow transition flex items-center justify-center gap-2 mt-2">
-          <i class="fa-solid fa-arrow-right-to-bracket"></i>
-          <span>Đăng nhập ngay</span>
-        </button>
-      </form>
-
-      <!-- FORM 2: REGISTER -->
-      <form id="formRegister" onsubmit="submitRegister(event)" class="space-y-3 text-xs hidden">
-        <div>
-          <label class="block font-medium mb-1 text-slate-300">Họ và tên của bạn:</label>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <i class="fa-solid fa-user text-slate-400 text-xs"></i>
-            <input type="text" id="regName" required placeholder="Ví dụ: Hoàng Minh" 
-              class="w-full bg-transparent text-white focus:outline-none">
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-medium mb-1 text-slate-300">Địa chỉ Email:</label>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <i class="fa-solid fa-envelope text-slate-400 text-xs"></i>
-            <input type="email" id="regEmail" required placeholder="name@teamup.io" 
-              class="w-full bg-transparent text-white focus:outline-none">
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-medium mb-1 text-slate-300">Mật khẩu (ít nhất 6 ký tự):</label>
-          <div class="flex items-center gap-2 px-3 py-2 rounded-lg border" style="background-color: var(--bg-input); border-color: var(--border-color);">
-            <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
-            <input type="password" id="regPassword" required placeholder="Tối thiểu 6 ký tự..." 
-              class="w-full bg-transparent text-white focus:outline-none">
-          </div>
-        </div>
-
-        <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 rounded-lg btn-primary font-semibold text-xs shadow transition flex items-center justify-center gap-2 mt-2">
-          <i class="fa-solid fa-user-plus"></i>
-          <span>Tạo tài khoản mới</span>
-        </button>
-      </form>
-
-    </div>
-  </div>
 
   <!-- GOOGLE OAUTH 2.0 STANDARD AUTHENTICATION MODAL -->
   <div id="googleChooserDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-4">
@@ -618,44 +611,37 @@
     // 2. Synchronize UI Auth State (Strict Guest vs Logged In)
     function syncUIAuthState() {
       const user = getStoredAuthUser();
-      const authGuestBar = document.getElementById('authGuestBar');
+      const authGatewayView = document.getElementById('authGatewayView');
+      const mainAppView = document.getElementById('mainAppView');
+      const authRequiredBadge = document.getElementById('authRequiredBadge');
       const authUserBar = document.getElementById('authUserBar');
-      const identityGuestBox = document.getElementById('identityGuestBox');
-      const identityUserBox = document.getElementById('identityUserBox');
       const previewAvatarCircle = document.getElementById('previewAvatarCircle');
-      const btnEnterRoom = document.getElementById('btnEnterRoom');
-      const btnEnterRoomText = document.getElementById('btnEnterRoomText');
 
       if (!user) {
-        // GUEST MODE
-        if (authGuestBar) authGuestBar.classList.remove('hidden');
+        // GUEST / NEW VISITOR: HIDE WORKSPACE COMPLETELY ("không thấy gì nha")
+        if (mainAppView) mainAppView.classList.add('hidden');
+        if (authGatewayView) authGatewayView.classList.remove('hidden');
+        if (authRequiredBadge) authRequiredBadge.classList.remove('hidden');
         if (authUserBar) authUserBar.classList.add('hidden');
-        if (identityGuestBox) identityGuestBox.classList.remove('hidden');
-        if (identityUserBox) identityUserBox.classList.add('hidden');
 
-        // Reset Green Room Avatar Preview to Guest 'K'
-        if (previewAvatarCircle) {
-          previewAvatarCircle.innerHTML = '<span class="text-slate-400 font-bold">K</span>';
-        }
-
-        // Enter room button prompts sign in cleanly
-        if (btnEnterRoom) {
-          btnEnterRoom.className = 'w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer';
-          if (btnEnterRoomText) btnEnterRoomText.innerHTML = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#ffffff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#ffffff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#ffffff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#ffffff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg> <span>Đăng nhập để vào phòng</span>';
+        // Stop local preview media tracks if any were open
+        if (localPreviewStream) {
+          try {
+            localPreviewStream.getTracks().forEach(t => t.stop());
+            localPreviewStream = null;
+          } catch (e) {}
         }
       } else {
-        // LOGGED-IN MODE
-        if (authGuestBar) authGuestBar.classList.add('hidden');
+        // AUTHENTICATED USER: UNLOCK MAIN WORKSPACE
+        if (authGatewayView) authGatewayView.classList.add('hidden');
+        if (mainAppView) mainAppView.classList.remove('hidden');
+        if (authRequiredBadge) authRequiredBadge.classList.add('hidden');
         if (authUserBar) authUserBar.classList.remove('hidden');
-        if (identityGuestBox) identityGuestBox.classList.add('hidden');
-        if (identityUserBox) identityUserBox.classList.remove('hidden');
 
-        // Top Bar Pill
+        // Top Bar User Pill
         const headerName = document.getElementById('headerUserName');
-        const headerRole = document.getElementById('headerUserRole');
         const headerAvatarBox = document.getElementById('headerAvatarBox');
         if (headerName) headerName.innerText = user.name;
-        if (headerRole) headerRole.innerText = `(${user.role || 'Member'})`;
         renderAvatarElement(headerAvatarBox, user, 'w-full h-full', 'text-[11px]');
 
         // Dropdown Menu
@@ -668,7 +654,7 @@
         if (dropRole) dropRole.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> <span>${user.role || 'Thành viên'}</span>`;
         renderAvatarElement(dropAvatarBox, user, 'w-full h-full', 'text-sm');
 
-        // Left Identity Box
+        // Left Identity Box (inside workspace)
         const idName = document.getElementById('identityUserName');
         const idEmail = document.getElementById('identityUserEmail');
         const idAvatarBox = document.getElementById('identityAvatarBox');
@@ -679,20 +665,50 @@
         // Green Room Video Fallback Avatar
         renderAvatarElement(previewAvatarCircle, user, 'w-full h-full', 'text-2xl');
 
-        // Unlock enter room button
-        if (btnEnterRoom) {
-          btnEnterRoom.className = 'w-full py-3 rounded-full bg-[#1a73e8] hover:bg-[#1b66c9] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer';
-          if (btnEnterRoomText) btnEnterRoomText.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> <span>Vào phòng ngay</span>';
+        // Initialize Hardware Preview once logged in
+        if (!localPreviewStream) {
+          initPreviewDevices();
         }
       }
     }
 
-    // 3. Gated Action Protections
+    // 3. Centralized Auth Success Handler (Redirects to intended room or unlocks workspace)
+    function onAuthSuccess(user, token) {
+      setAuthUser(user, token);
+      showAuthAlert('🎉 Đăng nhập thành công! Đang vào hệ thống...', true);
+
+      // Check if user has an intended room
+      let intendedRoom = null;
+      try {
+        intendedRoom = sessionStorage.getItem('teamup_intended_room');
+      } catch (e) {}
+
+      if (!intendedRoom) {
+        const urlParams = new URLSearchParams(window.location.search);
+        intendedRoom = urlParams.get('room');
+      }
+
+      setTimeout(() => {
+        if (intendedRoom) {
+          try {
+            sessionStorage.removeItem('teamup_intended_room');
+          } catch (e) {}
+          window.location.href = `/room?room=${encodeURIComponent(cleanRoomInput(intendedRoom))}&name=${encodeURIComponent(user.name)}`;
+        } else {
+          try {
+            window.history.replaceState(null, '', window.location.pathname);
+          } catch (e) {}
+          syncUIAuthState();
+        }
+      }, 500);
+    }
+
+    // 4. Gated Action Protections
     function checkGatedAuth() {
       const user = getStoredAuthUser();
       if (!user) {
-        openAuthModal('login');
-        showAuthAlert('Vui lòng đăng nhập tài khoản trước khi tạo hoặc tham gia cuộc họp.', false);
+        syncUIAuthState();
+        showAuthAlert('Vui lòng đăng nhập tài khoản trước khi thực hiện thao tác này.', false);
         return false;
       }
       return true;
@@ -703,21 +719,7 @@
       toggleNewMeetingDropdown();
     }
 
-    // 4. Auth Modal & Flow Management
-    function openAuthModal(tab = 'login') {
-      const modal = document.getElementById('authModal');
-      document.getElementById('menuUserDropdown')?.classList.add('hidden');
-      if (modal) {
-        modal.classList.remove('hidden');
-        switchAuthTab(tab);
-      }
-    }
-
-    function closeAuthModal() {
-      document.getElementById('authModal')?.classList.add('hidden');
-      hideAuthAlert();
-    }
-
+    // 5. Auth Tab & Feedback Management
     function switchAuthTab(tab) {
       const btnLogin = document.getElementById('tabBtnLogin');
       const btnReg = document.getElementById('tabBtnRegister');
@@ -726,15 +728,15 @@
       hideAuthAlert();
 
       if (tab === 'login') {
-        btnLogin.className = 'flex-1 py-1.5 rounded-md font-semibold text-xs text-white bg-[#1a73e8] transition';
-        btnReg.className = 'flex-1 py-1.5 rounded-md font-semibold text-xs text-slate-400 hover:text-white transition';
-        formLogin.classList.remove('hidden');
-        formReg.classList.add('hidden');
+        if (btnLogin) btnLogin.className = 'flex-1 py-1.5 rounded-lg font-semibold text-xs text-white bg-[#1a73e8] transition';
+        if (btnReg) btnReg.className = 'flex-1 py-1.5 rounded-lg font-semibold text-xs text-slate-400 hover:text-white transition';
+        if (formLogin) formLogin.classList.remove('hidden');
+        if (formReg) formReg.classList.add('hidden');
       } else {
-        btnReg.className = 'flex-1 py-1.5 rounded-md font-semibold text-xs text-white bg-[#1a73e8] transition';
-        btnLogin.className = 'flex-1 py-1.5 rounded-md font-semibold text-xs text-slate-400 hover:text-white transition';
-        formReg.classList.remove('hidden');
-        formLogin.classList.add('hidden');
+        if (btnReg) btnReg.className = 'flex-1 py-1.5 rounded-lg font-semibold text-xs text-white bg-[#1a73e8] transition';
+        if (btnLogin) btnLogin.className = 'flex-1 py-1.5 rounded-lg font-semibold text-xs text-slate-400 hover:text-white transition';
+        if (formReg) formReg.classList.remove('hidden');
+        if (formLogin) formLogin.classList.add('hidden');
       }
     }
 
@@ -743,9 +745,9 @@
       if (box) {
         box.classList.remove('hidden');
         box.className = isSuccess 
-          ? 'p-2.5 rounded-lg border border-emerald-600 bg-emerald-950/80 text-emerald-300 text-xs' 
-          : 'p-2.5 rounded-lg border border-rose-600 bg-rose-950/80 text-rose-300 text-xs';
-        box.innerText = msg;
+          ? 'p-3 rounded-xl border border-emerald-600 bg-emerald-950/80 text-emerald-300 text-xs flex items-center gap-2' 
+          : 'p-3 rounded-xl border border-rose-600 bg-rose-950/80 text-rose-300 text-xs flex items-center gap-2';
+        box.innerHTML = `<i class="fa-solid ${isSuccess ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-rose-400'}"></i> <span>${msg}</span>`;
       }
     }
 
@@ -771,14 +773,12 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Đăng nhập thất bại.');
 
-        setAuthUser(data.user, data.token);
-        showAuthAlert('🎉 ' + data.message, true);
-        setTimeout(() => closeAuthModal(), 600);
+        onAuthSuccess(data.user, data.token);
       } catch (err) {
         showAuthAlert(err.message, false);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket"></i> <span>Đăng nhập ngay</span>';
+        btn.innerHTML = '<i class="fa-solid fa-arrow-right-to-bracket text-xs"></i> <span>Đăng nhập ngay</span>';
       }
     }
 
@@ -787,7 +787,7 @@
       e.preventDefault();
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim();
-      const role = document.getElementById('regRole').value;
+      const role = document.getElementById('regRole')?.value || 'Thành viên';
       const password = document.getElementById('regPassword').value;
       const btn = document.getElementById('btnRegisterSubmit');
       btn.disabled = true;
@@ -802,18 +802,16 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Đăng ký thất bại.');
 
-        setAuthUser(data.user, data.token);
-        showAuthAlert('🎉 ' + data.message, true);
-        setTimeout(() => closeAuthModal(), 600);
+        onAuthSuccess(data.user, data.token);
       } catch (err) {
         showAuthAlert(err.message, false);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> <span>Tạo tài khoản mới</span>';
+        btn.innerHTML = '<i class="fa-solid fa-user-plus text-xs"></i> <span>Tạo tài khoản mới</span>';
       }
     }
 
-    // 5. Authentic Google Sign-In Flow
+    // 6. Authentic Google Sign-In Flow
     let activeGoogleClientId = '';
 
     async function checkGoogleConfig() {
@@ -829,8 +827,6 @@
     }
 
     async function handleGoogleSignInPrompt() {
-      closeAuthModal();
-      
       try {
         const res = await fetch('/api/auth/google/config');
         const data = await res.json();
@@ -906,9 +902,9 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Lỗi đăng nhập Google.');
 
-        setAuthUser(data.user, data.token);
+        onAuthSuccess(data.user, data.token);
       } catch (err) {
-        alert('Lỗi: ' + err.message);
+        showAuthAlert('Lỗi đăng nhập Google: ' + err.message, false);
       }
     }
 
@@ -918,9 +914,8 @@
       if (event.data && event.data.type === 'GOOGLE_OAUTH_SUCCESS' && event.data.data) {
         const { user, token } = event.data.data;
         if (user && token) {
-          setAuthUser(user, token);
-          closeAuthModal();
           closeGoogleChooser();
+          onAuthSuccess(user, token);
         }
       }
       if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS' && event.data.payload) {
@@ -953,7 +948,15 @@
       }
       clearAuthUser();
       document.getElementById('menuUserDropdown')?.classList.add('hidden');
-      alert('Đã đăng xuất tài khoản. Bạn hiện đang ở quyền Khách.');
+      syncUIAuthState();
+      showAuthAlert('Đã đăng xuất tài khoản thành công.', true);
+    }
+
+    function handleSwitchAccount() {
+      clearAuthUser();
+      document.getElementById('menuUserDropdown')?.classList.add('hidden');
+      syncUIAuthState();
+      showAuthAlert('Vui lòng chọn hoặc nhập thông tin tài khoản khác.', false);
     }
 
     function toggleUserDropdown() {
@@ -1205,13 +1208,21 @@
 
     // Startup Initialization
     syncUIAuthState();
-    initPreviewDevices();
     checkGoogleConfig();
 
+    const startParams = new URLSearchParams(window.location.search);
+    const targetRoom = startParams.get('room');
+    if (targetRoom) {
+      try { sessionStorage.setItem('teamup_intended_room', cleanRoomInput(targetRoom)); } catch (e) {}
+      const currentUser = getStoredAuthUser();
+      if (currentUser) {
+        window.location.href = `/room?room=${encodeURIComponent(cleanRoomInput(targetRoom))}&name=${encodeURIComponent(currentUser.name)}`;
+      }
+    }
+
     // Check if redirected with ?auth=required
-    if (new URLSearchParams(window.location.search).get('auth') === 'required') {
-      openAuthModal('login');
-      showAuthAlert('Vui lòng đăng nhập để vào phòng họp.', false);
+    if (startParams.get('auth') === 'required') {
+      showAuthAlert('⚠️ Bạn chưa đăng nhập. Vui lòng đăng nhập tài khoản trước khi vào phòng họp!', false);
     }
   </script>
 </body>

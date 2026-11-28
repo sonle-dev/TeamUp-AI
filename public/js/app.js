@@ -3,20 +3,6 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // 0. Enforce Login: Guests are blocked from room entry
-  const rawToken = localStorage.getItem('teamup_token');
-  let savedUser = null;
-  try {
-    const raw = localStorage.getItem('teamup_user');
-    if (raw) savedUser = JSON.parse(raw);
-  } catch (e) {}
-
-  if (!rawToken || !savedUser || !savedUser.id || savedUser.id === 'usr_guest') {
-    alert('⚠️ Bạn chưa đăng nhập! Vui lòng đăng nhập tài khoản trước khi vào phòng họp.');
-    window.location.href = '/?auth=required';
-    return;
-  }
-
   // 1. Parse Room ID & User Info from URL or Authenticated Session
   function extractAndNormalizeRoomId() {
     const fullSearch = window.location.search || '';
@@ -45,6 +31,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const roomId = extractAndNormalizeRoomId();
+
+  // 0. Enforce Login: Guests are blocked from room entry
+  const rawToken = localStorage.getItem('teamup_token');
+  let savedUser = null;
+  try {
+    const raw = localStorage.getItem('teamup_user');
+    if (raw) savedUser = JSON.parse(raw);
+  } catch (e) {}
+
+  if (!rawToken || !savedUser || !savedUser.id || savedUser.id === 'usr_guest') {
+    try {
+      sessionStorage.setItem('teamup_intended_room', roomId);
+    } catch (e) {}
+    window.location.href = `/?auth=required&room=${encodeURIComponent(roomId)}`;
+    return;
+  }
   const urlParams = new URLSearchParams(window.location.search);
   const userName = urlParams.get('name') || savedUser.name;
   const userAvatar = savedUser.avatar || '';
