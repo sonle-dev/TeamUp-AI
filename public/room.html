@@ -283,6 +283,19 @@
           </button>
         </div>
 
+        <!-- Action Toolbar for Kanban: Export Report & Full Board -->
+        <div class="flex items-center gap-2 pt-1">
+          <button onclick="openMeetingMinutesModal()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 hover:bg-emerald-600/30 text-emerald-300 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition shadow-sm" title="Xuất biên bản cuộc họp & phân công nộp GVHD">
+            <i class="fa-solid fa-file-invoice text-emerald-400"></i> Xuất Biên Bản Họp
+          </button>
+          <button onclick="openFullKanbanModal()" class="py-1.5 px-2.5 rounded-lg border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-slate-200 text-[11px] flex items-center justify-center gap-1 transition shadow-sm" title="Mở bảng Kanban 3 cột phóng to">
+            <i class="fa-solid fa-table-columns text-[#8ab4f8]"></i> Bảng 3 Cột
+          </button>
+          <button onclick="promptAddNewTask()" class="py-1.5 px-2 rounded-lg border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-slate-200 text-[11px] flex items-center justify-center transition shadow-sm" title="Thêm việc mới thủ công">
+            <i class="fa-solid fa-plus text-xs"></i>
+          </button>
+        </div>
+
         <!-- Rendered Kanban Cards -->
         <div class="space-y-3" id="kanbanCardsList">
           <div class="text-[11px] font-bold uppercase tracking-wider flex justify-between items-center px-1" style="color: var(--text-sub);">
@@ -826,6 +839,119 @@
           <i class="fa-solid fa-check"></i>
           <span>Lưu & Đồng Bộ Cả Phòng</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEETING MINUTES & ACCOUNTABILITY REPORT MODAL -->
+  <div id="meetingMinutesModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] rounded-3xl p-6 shadow-2xl flex flex-col border overflow-hidden animate-in fade-in zoom-in-95 duration-200" style="background-color: var(--bg-panel); border-color: var(--border-color);">
+      <!-- Header -->
+      <div class="flex justify-between items-center pb-3.5 border-b" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white text-base shadow">
+            <i class="fa-solid fa-file-contract"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>Biên Bản Cuộc Họp & Báo Cáo GVHD</span>
+              <span class="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono">Minh chứng đồ án</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Tự động tổng hợp từ Backlog Kanban & Mục tiêu Sprint</p>
+          </div>
+        </div>
+        <button onclick="closeMeetingMinutesModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700/50 transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Body / Report Content Preview -->
+      <div class="flex-1 overflow-y-auto py-4 pr-1 text-xs select-text space-y-4">
+        <!-- Markdown / Text Preview Box -->
+        <div id="meetingMinutesPreview" class="p-4 rounded-2xl bg-[#1e1f20] border border-[#3c4043] font-mono text-[11px] leading-relaxed text-slate-200 whitespace-pre-wrap select-text"></div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="pt-3 border-t flex justify-between items-center" style="border-color: var(--border-color);">
+        <span class="text-[11px] text-slate-400 hidden sm:inline">Dùng để nộp qua Email hoặc gửi nhóm Zalo / Notion</span>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadMeetingMinutesFile()" class="px-4 py-2 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-slate-200 text-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-download text-xs text-amber-400"></i>
+            <span>Tải File .md</span>
+          </button>
+          <button onclick="copyMeetingMinutesText()" class="px-5 py-2 rounded-xl btn-primary text-white font-semibold text-xs shadow flex items-center gap-1.5 hover:opacity-90 transition">
+            <i class="fa-regular fa-copy text-xs"></i>
+            <span>Sao Chép Báo Cáo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL 3-COLUMN KANBAN BOARD MODAL -->
+  <div id="fullKanbanModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-6xl h-[88vh] rounded-3xl p-6 shadow-2xl flex flex-col border overflow-hidden animate-in fade-in zoom-in-95 duration-200" style="background-color: var(--bg-panel); border-color: var(--border-color);">
+      <!-- Header -->
+      <div class="flex justify-between items-center pb-4 border-b shrink-0" style="border-color: var(--border-color);">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-lg shadow">
+            <i class="fa-solid fa-table-columns"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <span>Bảng Điều Phối Dự Án 3 Cột (Agile Scrum Board)</span>
+              <span id="fullBoardTotalPts" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono">0 pts</span>
+            </h3>
+            <p class="text-[11px] text-slate-400">Xem toàn cảnh các công việc của nhóm theo tiến độ</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="promptAddNewTask()" class="px-3.5 py-1.5 rounded-xl btn-primary text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-plus text-xs"></i> Thêm việc mới
+          </button>
+          <button onclick="closeFullKanbanModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700/50 transition">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Columns Layout -->
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 overflow-hidden">
+        <!-- Col 1: TODO -->
+        <div class="flex flex-col h-full rounded-2xl p-3 border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#3c4043] shrink-0">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+              <span>CẦN LÀM (TODO)</span>
+            </div>
+            <span id="colCount-todo" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 font-bold">0</span>
+          </div>
+          <div id="colCards-todo" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+        </div>
+
+        <!-- Col 2: IN PROGRESS -->
+        <div class="flex flex-col h-full rounded-2xl p-3 border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#3c4043] shrink-0">
+            <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+              <span>ĐANG LÀM (IN PROGRESS)</span>
+            </div>
+            <span id="colCount-in_progress" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold">0</span>
+          </div>
+          <div id="colCards-in_progress" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+        </div>
+
+        <!-- Col 3: DONE -->
+        <div class="flex flex-col h-full rounded-2xl p-3 border overflow-hidden" style="background-color: var(--bg-card); border-color: var(--border-color);">
+          <div class="flex items-center justify-between pb-2 mb-2 border-b border-[#3c4043] shrink-0">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-300">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>ĐÃ HOÀN THÀNH (DONE)</span>
+            </div>
+            <span id="colCount-done" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">0</span>
+          </div>
+          <div id="colCards-done" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+        </div>
       </div>
     </div>
   </div>

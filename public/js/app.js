@@ -813,6 +813,82 @@ diff --git a/config/db.js b/config/db.js
     }
   };
 
+  // 13. Meeting Minutes & Accountability Report
+  window.openMeetingMinutesModal = function() {
+    const modal = document.getElementById('meetingMinutesModal');
+    const previewEl = document.getElementById('meetingMinutesPreview');
+    if (!modal || !previewEl) return;
+
+    if (!kanban || !kanban.tasks || kanban.tasks.length === 0) {
+      alert('Vui lòng tạo hoặc phân việc các thẻ Kanban trước khi xuất Biên Bản Họp.');
+      return;
+    }
+
+    const reportMarkdown = kanban.generateMinutesMarkdown();
+    previewEl.innerText = reportMarkdown;
+    modal.classList.remove('hidden');
+  };
+
+  window.closeMeetingMinutesModal = function() {
+    const modal = document.getElementById('meetingMinutesModal');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.copyMeetingMinutesText = function() {
+    const previewEl = document.getElementById('meetingMinutesPreview');
+    if (previewEl && previewEl.innerText) {
+      navigator.clipboard.writeText(previewEl.innerText);
+      alert('✅ Đã sao chép Biên Bản Họp (Markdown) vào bộ nhớ tạm! Bạn có thể dán vào Zalo, Notion hoặc Word.');
+    }
+  };
+
+  window.downloadMeetingMinutesFile = function() {
+    const previewEl = document.getElementById('meetingMinutesPreview');
+    if (!previewEl || !previewEl.innerText) return;
+    const blob = new Blob([previewEl.innerText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `BienBanHop_${roomId}_${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // 14. Full 3-Column Kanban Board
+  window.openFullKanbanModal = function() {
+    const modal = document.getElementById('fullKanbanModal');
+    if (!modal) return;
+    if (kanban) kanban.renderFullBoard();
+    modal.classList.remove('hidden');
+  };
+
+  window.closeFullKanbanModal = function() {
+    const modal = document.getElementById('fullKanbanModal');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.promptAddNewTask = function() {
+    const title = prompt('Nhập tên nhiệm vụ mới:');
+    if (!title || !title.trim()) return;
+
+    const assignee = prompt('Người phụ trách (hoặc Role):', 'Frontend / Backend');
+    const pts = prompt('Độ khó Story Points (1, 2, 3, 5):', '3');
+
+    const newTask = {
+      id: 'task_' + Date.now(),
+      title: title.trim(),
+      description: 'Nhiệm vụ được thêm trực tiếp trong buổi họp.',
+      assignee: assignee ? assignee.trim() : 'Chưa gán',
+      story_points: parseInt(pts) || 3,
+      status: 'TODO'
+    };
+
+    if (kanban) {
+      kanban.tasks.push(newTask);
+      kanban.setTasks(kanban.tasks, true);
+    }
+  };
+
   window.copyMeetingLink = function() {
     const meetUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}`;
     navigator.clipboard.writeText(meetUrl);

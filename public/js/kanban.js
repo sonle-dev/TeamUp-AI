@@ -98,14 +98,6 @@ class KanbanBoard {
       card.style.backgroundColor = 'var(--bg-card)';
       card.style.borderColor = 'var(--border-color)';
 
-      const statusColors = {
-        'TODO': 'bg-slate-500/10 text-slate-400 border-slate-500/30',
-        'IN_PROGRESS': 'bg-amber-500/10 text-amber-400 border-amber-500/30',
-        'DONE': 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-      };
-
-      const statusBadge = statusColors[t.status] || statusColors['TODO'];
-
       card.innerHTML = `
         <div class="flex justify-between items-start gap-1">
           <span class="font-semibold text-xs leading-snug">${t.title}</span>
@@ -129,6 +121,152 @@ class KanbanBoard {
       `;
       this.container.appendChild(card);
     });
+
+    // Also update 3-column modal if open
+    this.renderFullBoard();
+  }
+
+  renderFullBoard() {
+    const colTodo = document.getElementById('colCards-todo');
+    const colInProgress = document.getElementById('colCards-in_progress');
+    const colDone = document.getElementById('colCards-done');
+    if (!colTodo || !colInProgress || !colDone) return;
+
+    colTodo.innerHTML = '';
+    colInProgress.innerHTML = '';
+    colDone.innerHTML = '';
+
+    const todos = this.tasks.filter(t => t.status === 'TODO');
+    const inProgress = this.tasks.filter(t => t.status === 'IN_PROGRESS');
+    const dones = this.tasks.filter(t => t.status === 'DONE');
+
+    const countTodo = document.getElementById('colCount-todo');
+    const countProg = document.getElementById('colCount-in_progress');
+    const countDone = document.getElementById('colCount-done');
+    const totalPtsEl = document.getElementById('fullBoardTotalPts');
+
+    if (countTodo) countTodo.innerText = todos.length;
+    if (countProg) countProg.innerText = inProgress.length;
+    if (countDone) countDone.innerText = dones.length;
+
+    const totalPts = this.tasks.reduce((sum, t) => sum + (parseInt(t.story_points) || 3), 0);
+    const donePts = dones.reduce((sum, t) => sum + (parseInt(t.story_points) || 3), 0);
+    if (totalPtsEl) totalPtsEl.innerText = `${donePts}/${totalPts} pts hoàn thành`;
+
+    const createFullCard = (t, index) => {
+      const card = document.createElement('div');
+      card.className = 'p-3.5 rounded-xl border bg-[#1e1f20] border-[#3c4043] space-y-2.5 shadow-sm hover:border-[#8ab4f8] transition group select-text';
+
+      let moveButtons = '';
+      if (t.status === 'TODO') {
+        moveButtons = `
+          <button onclick="window.kanban.updateTaskStatus('${t.id || 'task_' + index}', 'IN_PROGRESS')" 
+            class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 font-medium text-[10px] flex items-center gap-1 transition">
+            <span>Bắt đầu</span> <i class="fa-solid fa-arrow-right text-[9px]"></i>
+          </button>
+        `;
+      } else if (t.status === 'IN_PROGRESS') {
+        moveButtons = `
+          <button onclick="window.kanban.updateTaskStatus('${t.id || 'task_' + index}', 'TODO')" 
+            class="px-2 py-1 rounded bg-slate-600/30 text-slate-300 hover:bg-slate-600/50 font-medium text-[10px] flex items-center gap-1 transition">
+            <i class="fa-solid fa-arrow-left text-[9px]"></i> <span>Trả lại</span>
+          </button>
+          <button onclick="window.kanban.updateTaskStatus('${t.id || 'task_' + index}', 'DONE')" 
+            class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium text-[10px] flex items-center gap-1 transition">
+            <span>Xong</span> <i class="fa-solid fa-check text-[9px]"></i>
+          </button>
+        `;
+      } else if (t.status === 'DONE') {
+        moveButtons = `
+          <button onclick="window.kanban.updateTaskStatus('${t.id || 'task_' + index}', 'IN_PROGRESS')" 
+            class="px-2 py-1 rounded bg-slate-600/30 text-slate-300 hover:bg-slate-600/50 font-medium text-[10px] flex items-center gap-1 transition">
+            <i class="fa-solid fa-rotate-left text-[9px]"></i> <span>Mở lại</span>
+          </button>
+          <span class="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+            <i class="fa-solid fa-circle-check"></i> Đạt chuẩn
+          </span>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="flex justify-between items-start gap-2">
+          <h4 class="font-bold text-xs text-white leading-snug">${t.title}</h4>
+          <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30 shrink-0">
+            ${t.story_points || 3} pts
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">${t.description || ''}</p>
+        <div class="flex items-center justify-between pt-2 border-t border-[#3c4043] text-xs">
+          <span class="text-xs text-purple-300 font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-user-tag text-[10px]"></i> ${t.assignee || 'Chưa gán'}
+          </span>
+          <div class="flex items-center gap-1.5">
+            ${moveButtons}
+          </div>
+        </div>
+      `;
+      return card;
+    };
+
+    todos.forEach((t, i) => colTodo.appendChild(createFullCard(t, i)));
+    inProgress.forEach((t, i) => colInProgress.appendChild(createFullCard(t, i)));
+    dones.forEach((t, i) => colDone.appendChild(createFullCard(t, i)));
+  }
+
+  generateMinutesMarkdown() {
+    const deadlineText = localStorage.getItem(`teamup_deadline_${this.roomId}`) || 'Hạn nộp: Còn 5 ngày';
+    const total = this.tasks.length;
+    const done = this.tasks.filter(t => t.status === 'DONE').length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    const dateStr = new Date().toLocaleString('vi-VN');
+
+    // Calculate contribution score by assignee
+    const stats = {};
+    let totalPts = 0;
+    this.tasks.forEach(t => {
+      const who = t.assignee || 'Chưa gán';
+      const pts = parseInt(t.story_points) || 3;
+      totalPts += pts;
+      if (!stats[who]) stats[who] = { count: 0, pts: 0, donePts: 0 };
+      stats[who].count++;
+      stats[who].pts += pts;
+      if (t.status === 'DONE') stats[who].donePts += pts;
+    });
+
+    let lines = [];
+    lines.push(`# 🎓 BIÊN BẢN HỌP ĐỒ ÁN & PHÂN CÔNG CÔNG VIỆC`);
+    lines.push(`- **Thời gian lập:** ${dateStr}`);
+    lines.push(`- **Mã phòng tác chiến:** \`${this.roomId}\``);
+    lines.push(`- **Mục tiêu & Hạn chót:** ${deadlineText}`);
+    lines.push(`- **Tiến độ tổng thể:** ${done}/${total} nhiệm vụ hoàn thành (${pct}%)`);
+    lines.push(``);
+    lines.push(`---`);
+    lines.push(`## 📋 1. BẢNG PHÂN CÔNG NHIỆM VỤ CHI TIẾT (AGILE BACKLOG)`);
+    lines.push(`| STT | Tên Nhiệm Vụ | Phụ Trách | Điểm (Pts) | Trạng Thái |`);
+    lines.push(`| :--- | :--- | :--- | :---: | :--- |`);
+
+    this.tasks.forEach((t, idx) => {
+      const statusIcon = t.status === 'DONE' ? '✅ Hoàn thành' : t.status === 'IN_PROGRESS' ? '⚡ Đang thực hiện' : '📋 Cần làm (TODO)';
+      lines.push(`| ${idx + 1} | ${t.title} | ${t.assignee || 'Chưa gán'} | ${t.story_points || 3} pts | ${statusIcon} |`);
+    });
+
+    lines.push(``);
+    lines.push(`---`);
+    lines.push(`## 🛡️ 2. MINH CHỨNG ĐÓNG GÓP & ĐÁNH GIÁ CHỐNG FREE-RIDER`);
+    lines.push(`*(Căn cứ theo điểm trọng số công việc Story Points)*`);
+    lines.push(`| Thành Viên | Số Task Đảm Nhận | Điểm Gánh (Pts) | Điểm Đã Xong | Tỷ Lệ Đóng Góp |`);
+    lines.push(`| :--- | :---: | :---: | :---: | :---: |`);
+
+    Object.entries(stats).forEach(([who, s]) => {
+      const ratio = totalPts > 0 ? Math.round((s.pts / totalPts) * 100) : 0;
+      lines.push(`| **${who}** | ${s.count} | ${s.pts} pts | ${s.donePts} pts | **${ratio}%** |`);
+    });
+
+    lines.push(``);
+    lines.push(`---`);
+    lines.push(`> 📝 *Biên bản được xuất tự động từ hệ thống điều phối TeamUp AI Project War Room.*`);
+
+    return lines.join('\n');
   }
 }
 
