@@ -191,9 +191,21 @@ router.post('/advisor', async (req, res) => {
 
     if (!key) {
       // Smart senior advisor fallback when API key is not configured in environment
-      const q = question.toLowerCase();
+      const q = question.toLowerCase().trim();
       let demoAdvice = '';
-      if (q.includes('csdl') || q.includes('database') || q.includes('bảng') || q.includes('schema') || q.includes('erd')) {
+
+      if (q === 'hello' || q === 'hi' || q === 'alo' || q.includes('chào') || q.includes('bạn là ai') || q.includes('help')) {
+        demoAdvice = `👋 Chào bạn! Tôi là Cố Vấn Kỹ Thuật AI của phòng họp TeamUp.
+
+Tôi có thể tham mưu trực tiếp cho nhóm về:
+1. 🏛️ Thiết kế CSDL (ERD, các bảng, khóa ngoại, quan hệ 1-N, N-N).
+2. ⚖️ So sánh & Đề xuất Tech Stack (React vs Next.js, Node.js vs Python, Postgres vs MongoDB).
+3. 📋 Dàn ý Báo cáo đồ án nộp Giảng viên hướng dẫn & Mẹo thuyết trình bảo vệ.
+4. 🛠️ Tư vấn luồng kiến trúc hệ thống hoặc phản biện giải pháp kỹ thuật.
+
+👉 Bạn hãy gõ câu hỏi kỹ thuật cụ thể (ví dụ: "Thiết kế bảng đơn hàng thế nào?", "So sánh JWT và Session") hoặc bấm các nút gợi ý nhanh!
+💡 Mẹo: Nhập Google Gemini API Key tại nút [Cài đặt ⚙️] ở góc trên bên phải để AI suy luận trực tiếp bằng Gemini 3.1 cho mọi câu hỏi tự do nhé!`;
+      } else if (q.includes('csdl') || q.includes('database') || q.includes('bảng') || q.includes('schema') || q.includes('erd')) {
         demoAdvice = `🏛️ KIẾN TRÚC CƠ SỞ DỮ LIỆU ĐỀ XUẤT (DATABASE SCHEMA / ERD)
 
 1. Bảng Users (Tài khoản người dùng):
@@ -233,7 +245,7 @@ router.post('/advisor', async (req, res) => {
 
 • Database: PostgreSQL (với Prisma ORM) hoặc MongoDB
   - Đề xuất chốt: Chọn PostgreSQL nếu dữ liệu có tính toàn vẹn và quan hệ chặt chẽ (Users, Roles, Tasks). Chọn MongoDB nếu schema biến động liên tục.`;
-      } else {
+      } else if (q.includes('dàn ý') || q.includes('báo cáo') || q.includes('mục lục') || q.includes('gvhd') || q.includes('hướng dẫn')) {
         demoAdvice = `📋 DÀN Ý BÁO CÁO ĐỒ ÁN TỐT NGHIỆP CHUẨN (GVHD & HỘI ĐỒNG BẢO VỆ)
 
 • Chương 1: Tổng quan đề tài & Tính cấp thiết
@@ -255,6 +267,18 @@ router.post('/advisor', async (req, res) => {
   - Các kết quả đã đạt được, hạn chế còn tồn đọng và kế hoạch nâng cấp.
 
 💡 Mẹo bảo vệ: Khi thuyết trình trước hội đồng, dành 70% thời lượng cho Live Demo hệ thống thực tế!`;
+      } else {
+        demoAdvice = `💡 PHÂN TÍCH GIẢI PHÁP TỪ CỐ VẤN AI: "${question}"
+
+1. Đánh giá sơ bộ:
+Vấn đề nhóm đưa ra liên quan trực tiếp đến kiến trúc và quy trình triển khai đồ án kỹ thuật. 
+
+2. Đề xuất hành động:
+• Bước 1: Thống nhất yêu cầu kỹ thuật và luồng dữ liệu (Data Flow) giữa các module Frontend và Backend.
+• Bước 2: Viết trước API Contract (định dạng Request/Response JSON) để các thành viên có thể làm việc song song không bị phụ thuộc.
+• Bước 3: Đưa việc này lên bảng Kanban và gán rõ người chịu trách nhiệm kiểm thử.
+
+💡 Lưu ý: Bạn có thể nhập Gemini API Key miễn phí tại nút [Cài đặt ⚙️] hoặc file .env để AI suy luận chuyên sâu theo thời gian thực cho mọi câu hỏi tự do!`;
       }
       return res.json({ success: true, answer: demoAdvice });
     }
