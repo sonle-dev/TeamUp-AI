@@ -51,6 +51,62 @@ document.addEventListener('DOMContentLoaded', async () => {
   const userName = urlParams.get('name') || savedUser.name;
   const userAvatar = savedUser.avatar || '';
 
+  // Parse Initial Mic & Cam Preferences from Lobby (defaults: mic=true, cam=false)
+  const urlMic = urlParams.get('mic');
+  const urlCam = urlParams.get('cam');
+  const sessionMic = sessionStorage.getItem('teamup_pref_mic');
+  const sessionCam = sessionStorage.getItem('teamup_pref_cam');
+
+  const initialMicOn = urlMic !== null ? (urlMic === '1' || urlMic === 'true') : (sessionMic !== null ? sessionMic === '1' : true);
+  const initialCamOn = urlCam !== null ? (urlCam === '1' || urlCam === 'true') : (sessionCam !== null ? sessionCam === '1' : false);
+
+  // Synchronize UI Control Buttons & Video/Avatar state across all views
+  function syncControlButtons(isMicOn, isCamOn) {
+    const btnMic = document.getElementById('btnMic');
+    const tileMic = document.getElementById('tileMicIcon');
+    const btnCam = document.getElementById('btnCam');
+    const localVideo = document.getElementById('localVideo');
+    const localAvatar = document.getElementById('localAvatar');
+
+    if (btnMic) {
+      if (isMicOn) {
+        btnMic.classList.remove('active');
+        btnMic.innerHTML = '<i class="fa-solid fa-microphone text-sm"></i>';
+        btnMic.title = 'Tắt Micro';
+        if (tileMic) tileMic.className = 'fa-solid fa-microphone text-[10px] text-slate-300 ml-1';
+      } else {
+        btnMic.classList.add('active');
+        btnMic.innerHTML = '<i class="fa-solid fa-microphone-slash text-sm"></i>';
+        btnMic.title = 'Bật Micro';
+        if (tileMic) tileMic.className = 'fa-solid fa-microphone-slash text-[10px] text-rose-400 ml-1';
+      }
+    }
+
+    if (btnCam) {
+      if (isCamOn) {
+        btnCam.classList.remove('active');
+        btnCam.innerHTML = '<i class="fa-solid fa-video text-sm"></i>';
+        btnCam.title = 'Tắt Camera';
+        if (localVideo) {
+          if (window.webrtc && window.webrtc.localStream) {
+            localVideo.srcObject = window.webrtc.localStream;
+          }
+          localVideo.classList.remove('hidden');
+        }
+        if (localAvatar) localAvatar.classList.add('hidden');
+      } else {
+        btnCam.classList.add('active');
+        btnCam.innerHTML = '<i class="fa-solid fa-video-slash text-sm"></i>';
+        btnCam.title = 'Bật Camera';
+        if (localVideo) localVideo.classList.add('hidden');
+        if (localAvatar) localAvatar.classList.remove('hidden');
+      }
+    }
+  }
+
+  // Pre-sync UI immediately so button displays in exact correct state with zero lag
+  syncControlButtons(initialMicOn, initialCamOn);
+
   // Synchronize clean canonical URL in browser address bar without reloading
   try {
     const canonicalUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}&name=${encodeURIComponent(userName)}`;
@@ -248,10 +304,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
-  // 5. Initialize WebRTC Manager
+  // 5. Initialize WebRTC Manager with initial preferences
   const webrtc = new WebRTCManager(socket, roomId, userName, onStreamUpdate, onSpeakingChange);
   window.webrtc = webrtc;
-  await webrtc.initLocalStream();
+  await webrtc.initLocalStream(initialMicOn, initialCamOn);
+  syncControlButtons(webrtc.isMicOn, webrtc.isCamOn);
 
   // Socket: User Metadata & Speaking/Camera Synchronization
   socket.on('room-joined', (data) => {
@@ -290,15 +347,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Host Action: You were remotely muted by the Host
   socket.on('force-mute', () => {
     if (webrtc) webrtc.setMic(false);
-    const micBtn = document.getElementById('btnMicToggle');
-    if (micBtn) {
-      micBtn.classList.remove('bg-[#3c4043]');
-      micBtn.classList.add('bg-rose-600', 'text-white');
-      const icon = micBtn.querySelector('i');
-      if (icon) icon.className = 'fa-solid fa-microphone-slash text-base';
-    }
-    const tileMic = document.getElementById('tileMicIcon');
-    if (tileMic) tileMic.className = 'fa-solid fa-microphone-slash text-[10px] text-rose-400 ml-1';
+    syncControlButtons(false, webrtc ? webrtc.isCamOn : false);
     alert('🔇 Bạn đã bị Chủ phòng tắt mic.');
   });
 
@@ -381,8 +430,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // Join Room
-  socket.emit('join-room', { roomId, userName, userAvatar });
+  // Join Room with initial mic & camera status
+  socket.emit('join-room', {
+    roomId,
+    userName,
+    userAvatar,
+    isCamOn: webrtc.isCamOn,
+    isMicOn: webrtc.isMicOn
+  });
   updateMembersList();
 
   // 6. Header Clock
@@ -542,39 +597,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 8. Meeting Control Buttons (Mic, Cam, Screen, Reaction)
   window.toggleMic = function() {
     const isOn = webrtc.toggleMic();
-    const btn = document.getElementById('btnMic');
-    const tileMic = document.getElementById('tileMicIcon');
-    if (isOn) {
-      btn.classList.remove('active');
-      btn.innerHTML = '<i class="fa-solid fa-microphone text-sm"></i>';
-      if (tileMic) tileMic.className = 'fa-solid fa-microphone text-[10px] text-slate-300 ml-1';
-    } else {
-      btn.classList.add('active');
-      btn.innerHTML = '<i class="fa-solid fa-microphone-slash text-sm"></i>';
-      if (tileMic) tileMic.className = 'fa-solid fa-microphone-slash text-[10px] text-rose-400 ml-1';
-    }
+    syncControlButtons(isOn, webrtc.isCamOn);
   };
 
   window.toggleCam = async function() {
-    const btn = document.getElementById('btnCam');
-    const localVideo = document.getElementById('localVideo');
-    const localAvatar = document.getElementById('localAvatar');
-
     const res = await webrtc.toggleCam();
-    if (res.isCamOn) {
-      btn.classList.remove('active');
-      btn.innerHTML = '<i class="fa-solid fa-video text-sm"></i>';
-      if (localVideo) {
-        localVideo.srcObject = res.stream;
-        localVideo.classList.remove('hidden');
-      }
-      if (localAvatar) localAvatar.classList.add('hidden');
-    } else {
-      btn.classList.add('active');
-      btn.innerHTML = '<i class="fa-solid fa-video-slash text-sm"></i>';
-      if (localVideo) localVideo.classList.add('hidden');
-      if (localAvatar) localAvatar.classList.remove('hidden');
-    }
+    syncControlButtons(webrtc.isMicOn, res.isCamOn);
   };
 
   window.toggleScreenShare = async function() {

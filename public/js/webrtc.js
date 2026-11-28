@@ -37,21 +37,38 @@ class WebRTCManager {
     this.setupSocketListeners();
   }
 
-  // Initialize Local Media Stream
-  async initLocalStream() {
+  // Initialize Local Media Stream with user preferences
+  async initLocalStream(initialMicOn = true, initialCamOn = false) {
+    this.isMicOn = !!initialMicOn;
+    this.isCamOn = !!initialCamOn;
+
     try {
-      this.localStream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: true
-      });
-      // Start with camera off by default (user avatar view)
-      this.localStream.getVideoTracks().forEach(t => t.enabled = false);
-      this.isCamOn = false;
+      if (this.isCamOn) {
+        this.localStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+        this.localStream.getVideoTracks().forEach(t => t.enabled = true);
+        this.localStream.getAudioTracks().forEach(t => t.enabled = this.isMicOn);
+      } else {
+        // Camera starts off: pre-allocate video track (disabled) or fallback to audio
+        try {
+          this.localStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: true
+          });
+          this.localStream.getVideoTracks().forEach(t => t.enabled = false);
+          this.localStream.getAudioTracks().forEach(t => t.enabled = this.isMicOn);
+        } catch (vErr) {
+          this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          this.localStream.getAudioTracks().forEach(t => t.enabled = this.isMicOn);
+        }
+      }
     } catch (err) {
-      console.warn('[WebRTC] Full AV stream not available. Trying audio-only fallback.', err);
+      console.warn('[WebRTC] Media init error:', err);
       try {
         this.localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        this.isCamOn = false;
+        this.localStream.getAudioTracks().forEach(t => t.enabled = this.isMicOn);
       } catch (audioErr) {
         console.warn('[WebRTC] No mic available, generating silent dummy audio track.', audioErr);
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -59,7 +76,6 @@ class WebRTCManager {
         const dst = osc.connect(ctx.createMediaStreamDestination());
         osc.start();
         this.localStream = dst.stream;
-        this.isCamOn = false;
       }
     }
 

@@ -13,3 +13,4 @@ env/
 *.log
 *.tmp
 temp/
+server/data/rooms/

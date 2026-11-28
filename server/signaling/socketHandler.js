@@ -55,7 +55,7 @@ module.exports = function setupSignaling(io) {
     console.log(`[Socket] Connected: ${socket.id}`);
 
     // User joins a room
-    socket.on('join-room', ({ roomId: rawRoomId, userName, userRole, userAvatar }) => {
+    socket.on('join-room', ({ roomId: rawRoomId, userName, userRole, userAvatar, isCamOn, isMicOn }) => {
       const roomId = cleanRoomId(rawRoomId);
       socket.join(roomId);
 
@@ -99,8 +99,8 @@ module.exports = function setupSignaling(io) {
         isHost,
         role,
         avatar: userAvatar || '',
-        isCamOn: false,
-        isMicOn: true,
+        isCamOn: typeof isCamOn === 'boolean' ? isCamOn : false,
+        isMicOn: typeof isMicOn === 'boolean' ? isMicOn : true,
         joinedAt: Date.now()
       };
 

@@ -356,12 +356,14 @@
 
     <!-- Center: Main Meeting Controls -->
     <div class="flex items-center gap-3">
-      <button onclick="toggleMic()" id="btnMic" class="meet-btn" title="Bật/Tắt Mic">
+      <!-- Mic Mute Button -->
+      <button onclick="toggleMic()" id="btnMic" class="meet-btn" title="Tắt Micro">
         <i class="fa-solid fa-microphone text-sm"></i>
       </button>
 
-      <button onclick="toggleCam()" id="btnCam" class="meet-btn" title="Bật/Tắt Camera">
-        <i class="fa-solid fa-video text-sm"></i>
+      <!-- Camera On/Off Button -->
+      <button onclick="toggleCam()" id="btnCam" class="meet-btn active" title="Bật Camera">
+        <i class="fa-solid fa-video-slash text-sm"></i>
       </button>
 
       <button onclick="toggleScreenShare()" id="btnScreen" class="meet-btn" title="Chia sẻ màn hình">

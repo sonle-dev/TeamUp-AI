@@ -615,6 +615,8 @@
       const mainAppView = document.getElementById('mainAppView');
       const authRequiredBadge = document.getElementById('authRequiredBadge');
       const authUserBar = document.getElementById('authUserBar');
+      const identityGuestBox = document.getElementById('identityGuestBox');
+      const identityUserBox = document.getElementById('identityUserBox');
       const previewAvatarCircle = document.getElementById('previewAvatarCircle');
 
       if (!user) {
@@ -623,6 +625,8 @@
         if (authGatewayView) authGatewayView.classList.remove('hidden');
         if (authRequiredBadge) authRequiredBadge.classList.remove('hidden');
         if (authUserBar) authUserBar.classList.add('hidden');
+        if (identityGuestBox) identityGuestBox.classList.remove('hidden');
+        if (identityUserBox) identityUserBox.classList.add('hidden');
 
         // Stop local preview media tracks if any were open
         if (localPreviewStream) {
@@ -637,6 +641,8 @@
         if (mainAppView) mainAppView.classList.remove('hidden');
         if (authRequiredBadge) authRequiredBadge.classList.add('hidden');
         if (authUserBar) authUserBar.classList.remove('hidden');
+        if (identityGuestBox) identityGuestBox.classList.add('hidden');
+        if (identityUserBox) identityUserBox.classList.remove('hidden');
 
         // Top Bar User Pill
         const headerName = document.getElementById('headerUserName');
@@ -693,7 +699,7 @@
           try {
             sessionStorage.removeItem('teamup_intended_room');
           } catch (e) {}
-          window.location.href = `/room?room=${encodeURIComponent(cleanRoomInput(intendedRoom))}&name=${encodeURIComponent(user.name)}`;
+          navigateToRoom(intendedRoom);
         } else {
           try {
             window.history.replaceState(null, '', window.location.pathname);
@@ -701,6 +707,33 @@
           syncUIAuthState();
         }
       }, 500);
+    }
+
+    // Handover Lobby Devices & Navigate into Meeting Room
+    function navigateToRoom(roomId) {
+      const u = getStoredAuthUser();
+      if (!u) {
+        checkGatedAuth();
+        return;
+      }
+      const cleanId = cleanRoomInput(roomId) || 'teamup-dev-warroom';
+      const mic = isPreviewMicOn ? 1 : 0;
+      const cam = isPreviewCamOn ? 1 : 0;
+
+      try {
+        sessionStorage.setItem('teamup_pref_mic', String(mic));
+        sessionStorage.setItem('teamup_pref_cam', String(cam));
+      } catch (e) {}
+
+      // Cleanly stop local preview tracks so the camera/mic hardware is completely freed for the room
+      if (localPreviewStream) {
+        try {
+          localPreviewStream.getTracks().forEach(t => t.stop());
+          localPreviewStream = null;
+        } catch (e) {}
+      }
+
+      window.location.href = `/room?room=${encodeURIComponent(cleanId)}&name=${encodeURIComponent(u.name)}&mic=${mic}&cam=${cam}`;
     }
 
     // 4. Gated Action Protections
@@ -1156,8 +1189,7 @@
     function startInstantMeeting() {
       if (!checkGatedAuth()) return;
       const code = generateCode();
-      const u = getStoredAuthUser();
-      window.location.href = `/room?room=${encodeURIComponent(code)}&name=${encodeURIComponent(u.name)}`;
+      navigateToRoom(code);
     }
 
     function createMeetingForLater() {
@@ -1190,8 +1222,7 @@
         return alert('Mã phòng hoặc liên kết không hợp lệ. Vui lòng kiểm tra lại!');
       }
 
-      const u = getStoredAuthUser();
-      window.location.href = `/room?room=${encodeURIComponent(val)}&name=${encodeURIComponent(u.name)}`;
+      navigateToRoom(val);
     }
 
     document.getElementById('inputMeetingCode')?.addEventListener('keydown', (e) => {
@@ -1203,7 +1234,7 @@
       const input = document.getElementById('inputMeetingCode');
       const val = input && input.value.trim() ? input.value.trim() : 'teamup-dev-warroom';
       quickFillCode(val);
-      joinMeetingFromInput();
+      navigateToRoom(val);
     }
 
     // Startup Initialization
@@ -1216,7 +1247,7 @@
       try { sessionStorage.setItem('teamup_intended_room', cleanRoomInput(targetRoom)); } catch (e) {}
       const currentUser = getStoredAuthUser();
       if (currentUser) {
-        window.location.href = `/room?room=${encodeURIComponent(cleanRoomInput(targetRoom))}&name=${encodeURIComponent(currentUser.name)}`;
+        navigateToRoom(targetRoom);
       }
     }
 
