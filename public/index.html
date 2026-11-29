@@ -74,8 +74,8 @@
                 <span id="dropdownAvatarInitials">SL</span>
               </div>
               <div class="overflow-hidden flex-1">
-                <div id="dropdownUserName" class="font-bold text-white text-xs truncate">Sơn Lê</div>
-                <div id="dropdownUserEmail" class="text-[11px] text-slate-400 truncate">sonle.dev@gmail.com</div>
+                <div id="dropdownUserName" class="font-bold text-white text-xs truncate">Tài khoản</div>
+                <div id="dropdownUserEmail" class="text-[11px] text-slate-400 truncate">user@teamup.ai</div>
                 <div id="dropdownUserRole" class="text-[10px] text-emerald-400 font-mono font-medium flex items-center gap-1 mt-0.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                   <span>Đã đăng nhập</span>
@@ -154,7 +154,7 @@
           <label class="block font-medium mb-1 text-slate-300">Địa chỉ Email:</label>
           <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
             <i class="fa-solid fa-envelope text-slate-400 text-xs"></i>
-            <input type="email" id="loginEmail" required placeholder="name@example.com" value="sonle.dev@gmail.com"
+            <input type="email" id="loginEmail" required placeholder="Nhập email của bạn (ví dụ: name@example.com)..." autocomplete="email"
               class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
           </div>
         </div>
@@ -162,11 +162,10 @@
         <div>
           <div class="flex justify-between items-center mb-1">
             <label class="font-medium text-slate-300">Mật khẩu:</label>
-            <span class="text-[10px] text-slate-400">Gợi ý: 123456</span>
           </div>
           <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#5f6368] focus-within:border-[#8ab4f8] focus-within:ring-1 focus-within:ring-[#8ab4f8] bg-[#131314] transition">
             <i class="fa-solid fa-lock text-slate-400 text-xs"></i>
-            <input type="password" id="loginPassword" required placeholder="••••••••" value="123456"
+            <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu của bạn..." autocomplete="current-password"
               class="w-full bg-transparent text-white focus:outline-none placeholder:text-slate-500">
           </div>
         </div>
@@ -301,10 +300,10 @@
                 </div>
                 <div class="overflow-hidden">
                   <div class="text-xs font-semibold text-white flex items-center gap-1.5">
-                    <span id="identityUserName">Sơn Lê</span>
+                    <span id="identityUserName">Tài khoản</span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono">Đã xác thực</span>
                   </div>
-                  <div id="identityUserEmail" class="text-[11px] text-slate-400 truncate">sonle.dev@gmail.com</div>
+                  <div id="identityUserEmail" class="text-[11px] text-slate-400 truncate">user@teamup.ai</div>
                 </div>
               </div>
               <button onclick="handleSwitchAccount()" class="text-xs text-[#8ab4f8] hover:underline">Đổi tài khoản</button>
@@ -489,35 +488,6 @@
             <i class="fa-solid fa-arrow-up-right-from-square"></i>
             <span>Mở ngay màn hình đăng nhập accounts.google.com</span>
           </button>
-        </div>
-      </div>
-
-      <!-- Divider -->
-      <div class="relative flex items-center justify-center my-1">
-        <div class="border-t border-[#444746] w-full"></div>
-        <span class="bg-[#2b2b2b] px-3 text-[11px] text-slate-400 absolute">hoặc vào nhanh khi đang phát triển</span>
-      </div>
-
-      <!-- Action 2: Instant Dev Login with Real Google Credentials & Avatar -->
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-white">Lựa chọn 2: Đăng nhập ngay với tài khoản Google thật của bạn (Dev)</label>
-        
-        <div onclick="execGoogleAuth('Sơn Lê', 'lehongson270920050@gmail.com', '/images/google_avatar.png')" 
-          class="flex items-center justify-between p-3 rounded-2xl border border-[#444746] hover:border-[#a8c7fa] hover:bg-white/5 cursor-pointer transition">
-          <div class="flex items-center gap-3">
-            <img src="/images/google_avatar.png" alt="Sơn Lê" class="w-10 h-10 rounded-full object-cover shrink-0 border border-slate-600" onerror="this.outerHTML='<div class=\'w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs shrink-0\'>SL</div>'">
-            <div>
-              <div class="text-xs font-semibold text-white flex items-center gap-1.5">
-                <span>Sơn Lê</span>
-                <span class="px-1.5 py-0.2 rounded bg-blue-500/20 text-[#a8c7fa] text-[10px]">Tài khoản thật</span>
-              </div>
-              <div class="text-[11px] text-slate-400">lehongson270920050@gmail.com</div>
-            </div>
-          </div>
-          <span class="text-xs font-semibold text-[#a8c7fa] flex items-center gap-1">
-            <span>Vào họp ngay</span>
-            <i class="fa-solid fa-chevron-right text-[10px]"></i>
-          </span>
         </div>
       </div>
 
