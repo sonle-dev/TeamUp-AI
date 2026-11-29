@@ -10,6 +10,7 @@ const aiRoutes = require('./routes/ai');
 const authRoutes = require('./routes/auth');
 
 const app = express();
+app.set('trust proxy', 1); // Trust first proxy (Nginx) for correct protocol (https)
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {

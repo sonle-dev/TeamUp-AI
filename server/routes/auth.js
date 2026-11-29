@@ -242,7 +242,8 @@ router.get('/google/url', (req, res) => {
   if (!clientId) {
     return res.status(400).json({ error: 'Chưa cấu hình Google Client ID.' });
   }
-  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const proto = req.headers['x-forwarded-proto'] || req.protocol;
+  const redirectUri = `${proto}://${req.get('host')}/api/auth/google/callback`;
   const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20profile%20email&prompt=select_account`;
   res.json({ url });
 });
@@ -255,7 +256,8 @@ router.get('/google/callback', async (req, res) => {
   const { code } = req.query;
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const redirectUri = `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const proto = req.headers['x-forwarded-proto'] || req.protocol;
+  const redirectUri = `${proto}://${req.get('host')}/api/auth/google/callback`;
 
   if (!code) {
     return res.redirect('/?error=google_auth_failed');
