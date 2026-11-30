@@ -666,16 +666,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Join Room with initial mic & camera status and verified identity
-  socket.emit('join-room', {
-    roomId,
-    userId: savedUser ? savedUser.id : '',
-    userEmail: savedUser ? savedUser.email : '',
-    userName,
-    userAvatar,
-    isCamOn: webrtc.isCamOn,
-    isMicOn: webrtc.isMicOn
+  function emitJoinRoom() {
+    socket.emit('join-room', {
+      roomId,
+      userId: savedUser ? savedUser.id : '',
+      userEmail: savedUser ? savedUser.email : '',
+      userName,
+      userAvatar,
+      isCamOn: webrtc ? webrtc.isCamOn : initialCamOn,
+      isMicOn: webrtc ? webrtc.isMicOn : initialMicOn
+    });
+    updateMembersList();
+  }
+
+  // Initial Join
+  emitJoinRoom();
+
+  // Auto re-join room whenever socket connects or reconnects (e.g. server restart, network toggle)
+  socket.on('connect', () => {
+    console.log('[Socket] (Re)connected with socket id:', socket.id);
+    emitJoinRoom();
   });
-  updateMembersList();
 
   // 6. Header Clock
   setInterval(() => {

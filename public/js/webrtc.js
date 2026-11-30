@@ -144,6 +144,14 @@ class WebRTCManager {
   }
 
   setupSocketListeners() {
+    this.socket.on('connect', () => {
+      if (this.peerConnections.size > 0) {
+        console.log('[WebRTC] Socket reconnected. Resetting peer connections...');
+        this.peerConnections.forEach(pc => pc.close());
+        this.peerConnections.clear();
+      }
+    });
+
     // 1. You joined room or room was unlocked: initiate connections to all existing peers
     const connectToPeers = async ({ yourId, peers }) => {
       console.log(`[WebRTC] Connected as ${yourId}. Connecting to ${peers ? peers.length : 0} existing peer(s)...`);
