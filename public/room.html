@@ -51,7 +51,12 @@
         <span class="text-xs sm:text-sm font-medium shrink-0" id="meetingClock">23:45</span>
         <span class="text-slate-500 text-xs shrink-0">|</span>
         <span class="text-xs sm:text-sm font-semibold truncate max-w-[95px] xs:max-w-[140px] sm:max-w-[200px]" id="roomTitleDisplay">teamup-dev-warroom</span>
-        <span class="hidden xs:flex px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[10px] sm:text-[11px] items-center gap-1 font-medium shrink-0">
+        <!-- Share Room Pill (Mobile & Desktop) -->
+        <button onclick="shareMeetingLink()" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full border border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-[#8ab4f8] text-[10px] sm:text-[11px] font-medium transition shrink-0" title="Chia sẻ mã phòng & link">
+          <i class="fa-solid fa-share-nodes text-[10px]"></i>
+          <span class="hidden xs:inline">Chia sẻ</span>
+        </button>
+        <span class="hidden sm:flex px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[10px] sm:text-[11px] items-center gap-1 font-medium shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Trực tiếp
         </span>
       </div>
@@ -421,16 +426,21 @@
   <!-- FLOATING BOTTOM CONTROL DOCK -->
   <footer style="background-color: var(--footer-bg); border-top: 1px solid var(--border-color);" class="h-16 sm:h-20 px-2 sm:px-6 flex items-center justify-between select-none relative transition-colors shrink-0">
     
-    <!-- Left: Meeting Code (Desktop / Tablet) -->
-    <div class="hidden md:flex items-center gap-2 text-sm">
-      <span id="bottomMeetingCode" class="font-medium font-mono">teamup-dev-warroom</span>
-      <button onclick="copyMeetingLink()" class="text-xs hover:opacity-80 p-1" style="color: var(--text-sub);" title="Sao chép link">
-        <i class="fa-regular fa-copy"></i>
+    <!-- Left: Meeting Code & Share Button (Both Desktop & Mobile) -->
+    <div class="flex items-center gap-1.5 text-sm shrink-0">
+      <button onclick="shareMeetingLink()" class="meet-btn text-[#8ab4f8] hover:text-white" title="Chia sẻ mã & link phòng">
+        <i class="fa-solid fa-share-nodes text-xs sm:text-sm"></i>
       </button>
+      <div class="hidden lg:flex items-center gap-1.5">
+        <span id="bottomMeetingCode" class="font-medium font-mono text-xs sm:text-sm text-slate-300">teamup-dev-warroom</span>
+        <button onclick="copyMeetingLink()" class="text-xs hover:opacity-80 p-1" style="color: var(--text-sub);" title="Sao chép link">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
     </div>
 
-    <!-- Center: Main Meeting Controls -->
-    <div class="flex items-center gap-1.5 sm:gap-3 mx-auto md:mx-0">
+    <!-- Center: Main Meeting Controls (CĂN GIỮA MÀN HÌNH) -->
+    <div class="flex items-center justify-center gap-1.5 sm:gap-3 flex-1 mx-1 sm:mx-4">
       <!-- Mic Mute Button -->
       <button onclick="toggleMic()" id="btnMic" class="meet-btn" title="Tắt Micro">
         <i class="fa-solid fa-microphone text-xs sm:text-sm"></i>
@@ -441,8 +451,8 @@
         <i class="fa-solid fa-video-slash text-xs sm:text-sm"></i>
       </button>
 
-      <!-- Screen Share (Hidden on small mobile) -->
-      <button onclick="toggleScreenShare()" id="btnScreen" class="meet-btn hidden sm:flex" title="Chia sẻ màn hình">
+      <!-- Screen Share (Chia sẻ màn hình - Available on Mobile & Desktop) -->
+      <button onclick="toggleScreenShare()" id="btnScreen" class="meet-btn flex" title="Chia sẻ màn hình">
         <i class="fa-solid fa-arrow-up-from-bracket text-xs sm:text-sm"></i>
       </button>
 
@@ -461,25 +471,16 @@
       </div>
 
       <!-- End Call Button -->
-      <button onclick="leaveCall()" class="px-4 sm:px-6 h-10 sm:h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 shrink-0" title="Rời cuộc gọi">
+      <button onclick="leaveCall()" class="px-3.5 sm:px-6 h-10 sm:h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 shrink-0" title="Rời cuộc gọi">
         <i class="fa-solid fa-phone-slash text-xs sm:text-sm"></i>
       </button>
     </div>
 
-    <!-- Right: Drawer Toggles -->
-    <div class="flex items-center gap-1 sm:gap-2">
-      <button onclick="openSideTab('ai')" id="btnAiToggle" class="meet-btn accent" title="Cố vấn AI Tech Lead">
-        <i class="fa-solid fa-brain text-xs sm:text-sm text-purple-300"></i>
-      </button>
-      <button onclick="openSideTab('kanban')" id="btnKanbanToggle" class="meet-btn" title="Bảng việc Kanban">
-        <i class="fa-solid fa-table-columns text-xs sm:text-sm"></i>
-      </button>
-      <button onclick="openSideTab('chat')" id="btnChatToggle" class="meet-btn relative" title="Trò chuyện trong cuộc họp">
-        <i class="fa-solid fa-message text-xs sm:text-sm"></i>
+    <!-- Right: Single Combined Drawer Toggle (Gộp logo Điều Phối & Trò Chuyện) -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button onclick="toggleSidePanel()" id="btnSidePanelToggle" class="meet-btn relative" title="Điều Phối & Trò Chuyện (AI, Kanban, Chat, Thành viên)">
+        <i class="fa-solid fa-layer-group text-xs sm:text-sm"></i>
         <span id="bottomChatUnreadBadge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[9px] min-w-[16px] text-center shadow-md">0</span>
-      </button>
-      <button onclick="openSideTab('members')" id="btnMembersToggle" class="meet-btn" title="Danh sách thành viên">
-        <i class="fa-solid fa-user-group text-xs sm:text-sm"></i>
       </button>
     </div>
 

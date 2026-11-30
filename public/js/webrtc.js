@@ -393,6 +393,10 @@ class WebRTCManager {
   // Toggle Screen Share
   async toggleScreenShare() {
     if (!this.isScreenSharing) {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+        alert('Trình duyệt hiện tại chưa hỗ trợ chia sẻ màn hình. Vui lòng mở trang web trên Google Chrome hoặc Safari trên iOS 15.1+!');
+        return { isSharing: false };
+      }
       try {
         const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
         const screenTrack = screenStream.getVideoTracks()[0];

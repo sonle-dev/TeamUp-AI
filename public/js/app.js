@@ -868,6 +868,26 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       if (localAvatar) localAvatar.classList.add('hidden');
       setPinnedTile('local');
+
+      // Sync UI when user stops sharing via native browser bar on Mobile / Desktop
+      const track = res.stream && res.stream.getVideoTracks()[0];
+      if (track) {
+        track.addEventListener('ended', () => {
+          btn.classList.remove('accent');
+          if (!webrtc.isCamOn) {
+            if (localVideo) localVideo.classList.add('hidden');
+            if (localAvatar) localAvatar.classList.remove('hidden');
+          } else {
+            if (localVideo) {
+              localVideo.srcObject = webrtc.localStream;
+              if (settings.isMirrorCam()) localVideo.classList.add('-scale-x-100');
+            }
+          }
+          if (pinnedTileId === 'local') {
+            setPinnedTile(null);
+          }
+        });
+      }
     } else {
       btn.classList.remove('accent');
       if (!webrtc.isCamOn) {
@@ -970,16 +990,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   function updateSidePanelButtonStates() {
-    const btnAi = document.getElementById('btnAiToggle');
-    const btnKanban = document.getElementById('btnKanbanToggle');
-    const btnChat = document.getElementById('btnChatToggle');
-    const btnMembers = document.getElementById('btnMembersToggle');
-    [btnAi, btnKanban, btnChat, btnMembers].forEach(b => b?.classList.remove('accent'));
-    if (sidePanelOpen) {
-      if (currentActiveTab === 'ai') btnAi?.classList.add('accent');
-      if (currentActiveTab === 'kanban') btnKanban?.classList.add('accent');
-      if (currentActiveTab === 'chat') btnChat?.classList.add('accent');
-      if (currentActiveTab === 'members') btnMembers?.classList.add('accent');
+    const btnSidePanel = document.getElementById('btnSidePanelToggle');
+    if (btnSidePanel) {
+      if (sidePanelOpen) {
+        btnSidePanel.classList.add('accent');
+      } else {
+        btnSidePanel.classList.remove('accent');
+      }
     }
   }
 
@@ -1541,11 +1558,41 @@ diff --git a/config/db.js b/config/db.js
     }
   };
 
-  window.copyMeetingLink = function() {
+  window.shareMeetingLink = async function() {
     const meetUrl = `${window.location.origin}/room?room=${encodeURIComponent(roomId)}`;
-    navigator.clipboard.writeText(meetUrl);
-    alert(`Đã sao chép liên kết phòng họp:\n\n🔗 ${meetUrl}\n🔑 Mã phòng: ${roomId}\n\nBất kỳ ai nhập mã "${roomId}" hoặc nhấn vào liên kết trên đều sẽ vào chung phòng họp với bạn!`);
+    const shareData = {
+      title: 'Tham gia phòng họp TeamUp AI',
+      text: `Tham gia phòng họp TeamUp AI cùng tôi!\n🔑 Mã phòng: ${roomId}\n🔗 Liên kết: ${meetUrl}`,
+      url: meetUrl
+    };
+
+    if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(meetUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = meetUrl;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      alert(`Đã sao chép liên kết phòng họp:\n\n🔗 ${meetUrl}\n🔑 Mã phòng: ${roomId}\n\nĐã sao chép vào bộ nhớ tạm. Hãy gửi mã hoặc liên kết này cho bạn bè/nhóm để cùng vào phòng!`);
+    } catch (e) {
+      prompt('Sao chép đường link tham gia phòng họp bên dưới:', meetUrl);
+    }
   };
+
+  window.copyMeetingLink = window.shareMeetingLink;
 
   window.leaveCall = function() {
     if (confirm('Bạn có chắc chắn muốn rời phòng họp TeamUp AI?')) {
