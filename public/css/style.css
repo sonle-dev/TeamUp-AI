@@ -244,11 +244,11 @@ body.layout-meet #videoStage.grid-1 .tile {
   border-radius: 20px !important;
 }
 
-/* 2 Participants (Chia đôi cân xứng 50-50) */
+/* 2 Participants (Luôn ưu tiên chia đôi theo CHIỀU NGANG: 2 ô cạnh nhau Trái - Phải 50-50, tỷ lệ 16:9 chuẩn không bị cắt mặt) */
 body.layout-meet #videoStage.grid-2 {
   display: grid !important;
-  grid-template-columns: 1fr !important;
-  grid-auto-rows: 1fr !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: 1fr !important;
   align-content: center !important;
   justify-items: center !important;
   align-items: center !important;
@@ -257,13 +257,7 @@ body.layout-meet #videoStage.grid-2 {
   height: 100% !important;
   padding: 0.5rem !important;
 }
-@media (min-width: 768px) {
-  body.layout-meet #videoStage.grid-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-rows: unset !important;
-    grid-template-rows: 1fr !important;
-  }
-}
+
 body.layout-meet #videoStage.grid-2 .tile {
   width: 100% !important;
   height: 100% !important;
@@ -274,11 +268,11 @@ body.layout-meet #videoStage.grid-2 .tile {
   border-radius: 16px !important;
 }
 
-/* 3-4 Participants (Chia 4: Lưới 2x2) */
+/* 3-4 Participants (Chia 4: Lưới 2 cột ngang x 2 hàng, cân đối không bị bí) */
 body.layout-meet #videoStage.grid-4 {
   display: grid !important;
-  grid-template-columns: 1fr !important;
-  grid-template-rows: repeat(auto-fit, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   align-content: center !important;
   justify-items: center !important;
   align-items: center !important;
@@ -287,12 +281,7 @@ body.layout-meet #videoStage.grid-4 {
   height: 100% !important;
   padding: 0.5rem !important;
 }
-@media (min-width: 640px) {
-  body.layout-meet #videoStage.grid-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
-  }
-}
+
 body.layout-meet #videoStage.grid-4 .tile {
   width: 100% !important;
   height: 100% !important;
