@@ -204,8 +204,152 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
+  let pinnedTileId = null; // null | 'local' | peerId
+
+  function getAllTileElements() {
+    const list = [];
+    const local = document.getElementById('localTile');
+    if (local) list.push({ id: 'local', el: local });
+    remoteTiles.forEach((tile, id) => {
+      if (tile) list.push({ id, el: tile });
+    });
+    return list;
+  }
+
+  window.handleTileClick = function(id, event) {
+    if (event.target.closest('button') || event.target.closest('.tile-dropdown-menu')) {
+      return;
+    }
+    closeAllTileMenus();
+    if (pinnedTileId === id) {
+      setPinnedTile(null);
+    } else {
+      setPinnedTile(id);
+    }
+  };
+
+  window.togglePinTile = function(id, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    closeAllTileMenus();
+    if (pinnedTileId === id) {
+      setPinnedTile(null);
+    } else {
+      setPinnedTile(id);
+    }
+  };
+
+  window.toggleTileMenu = function(id, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    const menu = document.getElementById(`tileMenu-${id}`);
+    const isOpen = menu && !menu.classList.contains('hidden');
+    closeAllTileMenus();
+    if (menu && !isOpen) {
+      menu.classList.remove('hidden');
+    }
+  };
+
+  window.closeAllTileMenus = function() {
+    document.querySelectorAll('.tile-dropdown-menu').forEach(m => m.classList.add('hidden'));
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tile-actions')) {
+      closeAllTileMenus();
+    }
+  });
+
+  function setPinnedTile(targetId) {
+    const spotlightArea = document.getElementById('spotlightArea');
+    const filmstripTrack = document.getElementById('filmstripTrack');
+    if (!videoStage || !spotlightArea || !filmstripTrack) return;
+
+    pinnedTileId = targetId;
+    const allTiles = getAllTileElements();
+
+    if (!pinnedTileId) {
+      // Revert to normal grid mode
+      videoStage.classList.remove('has-pinned');
+      spotlightArea.classList.add('hidden');
+      filmstripTrack.classList.add('hidden');
+
+      allTiles.forEach(({ el }) => {
+        el.classList.remove('is-pinned', 'filmstrip-tile');
+        videoStage.appendChild(el);
+      });
+
+      allTiles.forEach(({ id }) => {
+        const badge = document.getElementById(`pinBadge-${id}`);
+        if (badge) badge.classList.add('hidden');
+        const pinBtn = document.getElementById(`pinBtn-${id}`);
+        if (pinBtn) {
+          pinBtn.classList.remove('bg-[#1a73e8]', 'text-white');
+          pinBtn.title = 'Ghim lên màn hình chính';
+        }
+        const menu = document.getElementById(`tileMenu-${id}`);
+        if (menu) {
+          const txt = menu.querySelector('.pin-menu-text');
+          if (txt) txt.textContent = 'Ghim màn hình';
+        }
+      });
+
+      updateVideoGridLayout();
+    } else {
+      // Pinned / Spotlight mode
+      videoStage.classList.remove('grid-1', 'grid-2', 'grid-4', 'grid-multi');
+      videoStage.classList.add('has-pinned');
+      spotlightArea.classList.remove('hidden');
+      filmstripTrack.classList.remove('hidden');
+
+      allTiles.forEach(({ id, el }) => {
+        const badge = document.getElementById(`pinBadge-${id}`);
+        const pinBtn = document.getElementById(`pinBtn-${id}`);
+        const menu = document.getElementById(`tileMenu-${id}`);
+        const menuTxt = menu ? menu.querySelector('.pin-menu-text') : null;
+
+        if (id === pinnedTileId) {
+          // Spotlight element
+          el.classList.add('is-pinned');
+          el.classList.remove('filmstrip-tile');
+          spotlightArea.appendChild(el);
+
+          if (badge) badge.classList.remove('hidden');
+          if (pinBtn) {
+            pinBtn.classList.add('bg-[#1a73e8]', 'text-white');
+            pinBtn.title = 'Bỏ ghim khỏi màn hình chính';
+          }
+          if (menuTxt) menuTxt.textContent = 'Bỏ ghim màn hình';
+        } else {
+          // Filmstrip thumbnail element
+          el.classList.remove('is-pinned');
+          el.classList.add('filmstrip-tile');
+          filmstripTrack.appendChild(el);
+
+          if (badge) badge.classList.add('hidden');
+          if (pinBtn) {
+            pinBtn.classList.remove('bg-[#1a73e8]', 'text-white');
+            pinBtn.title = 'Ghim lên màn hình chính';
+          }
+          if (menuTxt) menuTxt.textContent = 'Ghim màn hình';
+        }
+      });
+    }
+
+    // Preserve uninterrupted WebRTC video playback across DOM moves
+    allTiles.forEach(({ el }) => {
+      const v = el.querySelector('video');
+      if (v && v.srcObject) {
+        v.play().catch(() => {});
+      }
+    });
+  }
+
   function updateVideoGridLayout() {
     if (!videoStage) return;
+    if (pinnedTileId) return;
     const tiles = videoStage.querySelectorAll('.tile');
     const count = tiles.length;
 
@@ -235,27 +379,47 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10 overflow-hidden"><img src="${info.avatar}" alt="${info.name}" class="w-full h-full object-cover rounded-full"></div>`
       : `<div class="w-28 h-28 md:w-32 md:h-32 rounded-full flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10" style="background-color: ${peerColor.bg}; color: ${peerColor.text};">${initials}</div>`;
 
-    const hostActionsHtml = isCurrentHost
-      ? `
-        <div class="absolute top-3 right-3 flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition duration-150 z-20">
-          <button onclick="hostMuteMember('${peerId}')" title="Tắt mic thành viên này" class="w-8 h-8 rounded-full bg-black/70 hover:bg-amber-600 text-amber-300 hover:text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
-            <i class="fa-solid fa-microphone-slash"></i>
-          </button>
-          <button onclick="hostKickMember('${peerId}', '${info.name}')" title="Kích khỏi phòng" class="w-8 h-8 rounded-full bg-black/70 hover:bg-rose-600 text-rose-300 hover:text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
-            <i class="fa-solid fa-user-xmark"></i>
-          </button>
-        </div>
-      `
-      : '';
-
     if (!tile) {
       tile = document.createElement('div');
       tile.className = 'tile group relative';
       tile.id = `peer-tile-${peerId}`;
+      tile.setAttribute('onclick', `handleTileClick('${peerId}', event)`);
       tile.innerHTML = `
         <video autoplay playsinline class="w-full h-full object-cover hidden"></video>
 
-        ${hostActionsHtml}
+        <!-- Tile Action Controls (Pin & 3-Dots Menu) -->
+        <div class="tile-actions absolute top-2.5 right-2.5 flex items-center gap-1.5 opacity-90 sm:opacity-0 group-hover:opacity-100 transition duration-150 z-30">
+          <button id="pinBtn-${peerId}" onclick="togglePinTile('${peerId}', event)" title="Ghim lên màn hình chính" class="pin-toggle-btn w-8 h-8 rounded-full bg-black/70 hover:bg-[#1a73e8] text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
+            <i class="fa-solid fa-thumbtack"></i>
+          </button>
+          <button onclick="toggleTileMenu('${peerId}', event)" title="Tùy chọn khác" class="w-8 h-8 rounded-full bg-black/70 hover:bg-slate-700 text-white flex items-center justify-center text-xs backdrop-blur shadow transition">
+            <i class="fa-solid fa-ellipsis-vertical"></i>
+          </button>
+          <!-- Dropdown Menu -->
+          <div id="tileMenu-${peerId}" class="tile-dropdown-menu hidden absolute right-0 top-10 w-48 rounded-xl border border-[#3c4043] bg-[#202124] shadow-2xl py-1.5 z-40 text-xs">
+            <button onclick="togglePinTile('${peerId}', event)" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 text-slate-200">
+              <i class="pin-menu-icon fa-solid fa-thumbtack w-4 text-[#8ab4f8]"></i>
+              <span class="pin-menu-text">Ghim màn hình</span>
+            </button>
+            ${isCurrentHost ? `
+              <div class="my-1 border-t border-[#3c4043]"></div>
+              <button onclick="hostMuteMember('${peerId}'); closeAllTileMenus(); event.stopPropagation();" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 text-amber-400">
+                <i class="fa-solid fa-microphone-slash w-4"></i>
+                <span>Tắt mic thành viên</span>
+              </button>
+              <button onclick="hostKickMember('${peerId}', '${info.name}'); closeAllTileMenus(); event.stopPropagation();" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 text-rose-400">
+                <i class="fa-solid fa-user-xmark w-4"></i>
+                <span>Mời ra khỏi phòng</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Pinned Badge Indicator -->
+        <div id="pinBadge-${peerId}" class="pin-badge hidden absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#1a73e8]/90 text-white text-[11px] font-semibold shadow-md backdrop-blur z-20">
+          <i class="fa-solid fa-thumbtack text-[10px]"></i>
+          <span>Đang ghim</span>
+        </div>
 
         <div class="peer-avatar flex flex-col items-center justify-center gap-2">
           ${avatarCircle}
@@ -264,20 +428,26 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>
 
-        <div class="absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-xs text-white">
+        <div class="tile-name-tag absolute bottom-3 left-3 flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-xs text-white">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span class="peer-name">${info.name}</span>
           <i class="peer-mic-icon fa-solid fa-microphone text-[10px] text-slate-300 ml-1"></i>
         </div>
       `;
 
-      if (copilotTile && copilotTile.parentNode === videoStage) {
-        videoStage.insertBefore(tile, copilotTile);
+      if (pinnedTileId) {
+        const filmstripTrack = document.getElementById('filmstripTrack');
+        if (filmstripTrack) {
+          tile.classList.add('filmstrip-tile');
+          filmstripTrack.appendChild(tile);
+        } else {
+          videoStage.appendChild(tile);
+        }
       } else {
         videoStage.appendChild(tile);
+        updateVideoGridLayout();
       }
       remoteTiles.set(peerId, tile);
-      updateVideoGridLayout();
     } else {
       const nameEl = tile.querySelector('.peer-name');
       if (nameEl) nameEl.innerText = info.name;
@@ -309,7 +479,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tile) {
       tile.remove();
       remoteTiles.delete(peerId);
-      updateVideoGridLayout();
+      if (pinnedTileId === peerId) {
+        setPinnedTile(null);
+      } else if (!pinnedTileId) {
+        updateVideoGridLayout();
+      }
     }
   }
 
@@ -690,6 +864,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         localVideo.classList.remove('hidden');
       }
       if (localAvatar) localAvatar.classList.add('hidden');
+      setPinnedTile('local');
     } else {
       btn.classList.remove('accent');
       if (!webrtc.isCamOn) {
@@ -697,6 +872,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (localAvatar) localAvatar.classList.remove('hidden');
       } else {
         if (localVideo) localVideo.srcObject = webrtc.localStream;
+      }
+      if (pinnedTileId === 'local') {
+        setPinnedTile(null);
       }
     }
   };
