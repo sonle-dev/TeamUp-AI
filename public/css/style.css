@@ -74,18 +74,29 @@
   --primary-gradient: #e37400;
 }
 
+html, body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 body {
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: 'Google Sans', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
   transition: background-color 0.25s, color 0.25s;
+}
+
+body.room-body {
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
 }
 
 /* Meet Button Styling */
 .meet-btn {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -95,6 +106,14 @@ body {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid var(--border-color);
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .meet-btn {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .meet-btn:hover {
@@ -178,20 +197,33 @@ body {
 /* Layout 1: Meet Stage (Default) */
 body.layout-meet #videoStage {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+@media (min-width: 768px) {
+  body.layout-meet #videoStage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
 }
 
 /* Layout 2: Bento Grid Workspace */
 body.layout-bento #videoStage {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
-  gap: 1rem;
-  padding: 0.5rem;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0.25rem;
 }
-body.layout-bento #sidePanel {
-  width: 440px;
+@media (min-width: 768px) {
+  body.layout-bento #videoStage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    padding: 0.5rem;
+  }
+  body.layout-bento #sidePanel {
+    width: 440px;
+  }
 }
 
 /* Layout 3: Minimal IDE / Focus Terminal */
@@ -220,9 +252,14 @@ body.layout-ide #ideWorkspaceArea {
 body.layout-lecture #videoStage {
   display: flex;
   flex-direction: column;
-  width: 260px;
+  width: 100%;
   gap: 0.5rem;
   overflow-y: auto;
+}
+@media (min-width: 768px) {
+  body.layout-lecture #videoStage {
+    width: 260px;
+  }
 }
 body.layout-lecture #videoStage .tile {
   height: 150px;
@@ -235,6 +272,52 @@ body.layout-lecture #videoStage .tile .w-24 {
 }
 body.layout-lecture #lectureScreenShareArea {
   display: flex !important;
+}
+
+/* Side Panel Drawer for Mobile (< 768px) */
+@media (max-width: 767px) {
+  #sidePanel {
+    position: fixed !important;
+    top: 56px !important;
+    bottom: 64px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    z-index: 40 !important;
+    border-radius: 20px 20px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.75) !important;
+  }
+
+  .tile {
+    border-radius: 14px;
+  }
+
+  #localAvatarBadge {
+    width: 5.5rem !important;
+    height: 5.5rem !important;
+    font-size: 1.5rem !important;
+  }
+
+  #copilotTile {
+    min-height: 300px;
+  }
+
+  #mainContainer {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+    gap: 0.5rem !important;
+  }
+
+  #advisorDefaultView {
+    min-height: 120px !important;
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
 }
 
 /* Scrollbars */

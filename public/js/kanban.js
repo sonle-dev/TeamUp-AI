@@ -94,9 +94,11 @@ class KanbanBoard {
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
 
     const ratioEl = document.getElementById('sprintTaskRatio');
+    const ratioMobileEl = document.getElementById('sprintTaskRatioMobile');
     const barEl = document.getElementById('sprintProgressBar');
     const pctEl = document.getElementById('sprintPercentText');
     if (ratioEl) ratioEl.innerText = `${done}/${total}`;
+    if (ratioMobileEl) ratioMobileEl.innerText = `(${done}/${total})`;
     if (barEl) barEl.style.width = `${pct}%`;
     if (pctEl) pctEl.innerText = `${pct}%`;
 

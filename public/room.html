@@ -12,32 +12,32 @@
   <!-- Production Modular Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="h-full flex flex-col justify-between">
+<body class="room-body h-full flex flex-col justify-between">
 
   <!-- HOST WAITING ROOM OVERLAY (Google Meet Standard: Block non-owners when empty) -->
-  <div id="hostWaitingOverlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center select-none" style="background: rgba(15, 17, 23, 0.96); backdrop-filter: blur(16px);">
-    <div class="max-w-md w-full p-8 rounded-3xl border shadow-2xl flex flex-col items-center animate-fade-in" style="background-color: var(--bg-card); border-color: var(--border-color);">
-      <div class="relative mb-5">
-        <div class="w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-lg border" style="background: rgba(138, 180, 248, 0.1); border-color: var(--primary); color: var(--primary);">
+  <div id="hostWaitingOverlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 text-center select-none" style="background: rgba(15, 17, 23, 0.96); backdrop-filter: blur(16px);">
+    <div class="max-w-md w-full p-5 sm:p-8 rounded-2xl sm:rounded-3xl border shadow-2xl flex flex-col items-center animate-fade-in" style="background-color: var(--bg-card); border-color: var(--border-color);">
+      <div class="relative mb-4 sm:mb-5">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-2xl sm:text-3xl shadow-lg border" style="background: rgba(138, 180, 248, 0.1); border-color: var(--primary); color: var(--primary);">
           <i class="fa-solid fa-lock"></i>
         </div>
-        <div class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 text-xs">
+        <div class="absolute -bottom-1 -right-1 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 text-xs">
           <i class="fa-solid fa-hourglass-half animate-spin" style="animation-duration: 3s;"></i>
         </div>
       </div>
 
-      <h2 class="text-xl font-bold mb-2 text-white">Cuộc họp đang tạm dừng</h2>
-      <p class="text-sm mb-6 leading-relaxed" style="color: var(--text-sub);">
+      <h2 class="text-lg sm:text-xl font-bold mb-2 text-white">Cuộc họp đang tạm dừng</h2>
+      <p class="text-xs sm:text-sm mb-5 leading-relaxed" style="color: var(--text-sub);">
         Vui lòng đợi Chủ phòng (<span id="waitingHostName" class="font-semibold text-white">Chủ phòng</span>) tham gia để mở phòng và xem nội dung đồ án.
       </p>
 
-      <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl border mb-6 text-xs text-amber-300/90 text-left" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
-        <i class="fa-solid fa-shield-halved text-amber-400 text-base mt-0.5"></i>
+      <div class="flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl border mb-5 text-xs text-amber-300/90 text-left" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
+        <i class="fa-solid fa-shield-halved text-amber-400 text-sm sm:text-base mt-0.5 shrink-0"></i>
         <span>Bảng Kanban, đề tài và tài liệu của nhóm đang được bảo vệ an toàn.</span>
       </div>
 
-      <div class="w-full flex flex-col sm:flex-row gap-3">
-        <button onclick="window.location.href='/'" class="flex-1 py-2.5 px-4 rounded-xl border text-sm font-medium transition hover:bg-white/5" style="border-color: var(--border-color); color: var(--text-sub);">
+      <div class="w-full flex flex-col sm:flex-row gap-2.5">
+        <button onclick="window.location.href='/'" class="flex-1 py-2.5 px-4 rounded-xl border text-xs sm:text-sm font-medium transition hover:bg-white/5" style="border-color: var(--border-color); color: var(--text-sub);">
           <i class="fa-solid fa-arrow-left mr-1.5"></i> Về sảnh chờ
         </button>
       </div>
@@ -45,20 +45,20 @@
   </div>
 
   <!-- TOP BAR (Google Meet Minimalist Style) -->
-  <header style="background-color: var(--header-bg); border-bottom: 1px solid var(--border-color);" class="h-14 px-5 flex items-center justify-between z-10 select-none transition-colors">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="text-sm font-medium" id="meetingClock">23:45</span>
-        <span class="text-slate-400">|</span>
-        <span class="text-sm font-semibold" id="roomTitleDisplay">teamup-dev-warroom</span>
-        <span class="px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[11px] flex items-center gap-1.5 font-medium">
+  <header style="background-color: var(--header-bg); border-bottom: 1px solid var(--border-color);" class="h-14 px-3 sm:px-5 flex items-center justify-between z-10 select-none transition-colors shrink-0">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <span class="text-xs sm:text-sm font-medium shrink-0" id="meetingClock">23:45</span>
+        <span class="text-slate-500 text-xs shrink-0">|</span>
+        <span class="text-xs sm:text-sm font-semibold truncate max-w-[95px] xs:max-w-[140px] sm:max-w-[200px]" id="roomTitleDisplay">teamup-dev-warroom</span>
+        <span class="hidden xs:flex px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-600/50 text-emerald-400 text-[10px] sm:text-[11px] items-center gap-1 font-medium shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Trực tiếp
         </span>
       </div>
     </div>
 
-    <!-- Center: Sprint Deadline & Task Progress Widget (Lựa chọn 2) -->
-    <div onclick="openSprintDeadlineModal()" class="flex items-center gap-3 px-3.5 py-1.5 rounded-full border shadow-sm cursor-pointer hover:border-[#8ab4f8] transition group select-none" style="background-color: var(--bg-card); border-color: var(--border-color);" title="Bấm để chọn ngày Deadline & Mục tiêu đồ án">
+    <!-- Center: Sprint Deadline & Task Progress Widget (Desktop / Tablet) -->
+    <div onclick="openSprintDeadlineModal()" class="hidden md:flex items-center gap-3 px-3.5 py-1.5 rounded-full border shadow-sm cursor-pointer hover:border-[#8ab4f8] transition group select-none shrink-0" style="background-color: var(--bg-card); border-color: var(--border-color);" title="Bấm để chọn ngày Deadline & Mục tiêu đồ án">
       <!-- Deadline Countdown -->
       <div class="flex items-center gap-1.5 text-xs text-amber-300 font-medium">
         <i class="fa-regular fa-calendar-check text-[11px]"></i>
@@ -80,8 +80,15 @@
       </div>
     </div>
 
+    <!-- Mobile Sprint Deadline Pill (< 768px) -->
+    <div onclick="openSprintDeadlineModal()" class="flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium text-amber-300 cursor-pointer shadow-sm shrink-0" style="background-color: var(--bg-card); border-color: var(--border-color);" title="Xem & sửa Deadline">
+      <i class="fa-regular fa-calendar-check text-[10px]"></i>
+      <span id="sprintDeadlineMobileText">5 ngày</span>
+      <span id="sprintTaskRatioMobile" class="text-emerald-400 font-mono text-[10px]">(0/0)</span>
+    </div>
+
     <!-- Right: Active Status & Settings Button -->
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <!-- Active Theme & Layout Info Pill -->
       <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-xl border text-xs" style="background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-sub);">
         <span class="w-2 h-2 rounded-full" id="headerPaletteDot" style="background-color: var(--primary);"></span>
@@ -89,9 +96,9 @@
       </div>
 
       <!-- Settings Gear Button -->
-      <button onclick="settings.open('appearance')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition btn-primary shadow-sm hover:opacity-90" title="Cài đặt phòng họp, giao diện & API">
+      <button onclick="settings.open('appearance')" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition btn-primary shadow-sm hover:opacity-90 shrink-0" title="Cài đặt phòng họp, giao diện & API">
         <i class="fa-solid fa-gear"></i>
-        <span>Cài đặt</span>
+        <span class="hidden sm:inline">Cài đặt</span>
       </button>
     </div>
   </header>
@@ -185,73 +192,73 @@
         </div>
 
         <!-- SMART COPILOT TILE: AI ARCHITECTURE & CAPSTONE ADVISOR (Lựa chọn 3) -->
-        <div id="copilotTile" class="tile group flex flex-col justify-between p-4 overflow-hidden relative" style="background-color: var(--bg-tile);">
+        <div id="copilotTile" class="tile group flex flex-col justify-between p-3 sm:p-4 overflow-hidden relative" style="background-color: var(--bg-tile);">
           <!-- Top Tile Header -->
-          <div class="flex items-center justify-between w-full pb-2.5 border-b border-[#3c4043] z-10 shrink-0">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-sm font-bold shadow-sm">
+          <div class="flex items-center justify-between w-full pb-2 sm:pb-2.5 border-b border-[#3c4043] z-10 shrink-0">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-xs sm:text-sm font-bold shadow-sm shrink-0">
                 <i class="fa-solid fa-brain"></i>
               </div>
-              <div>
-                <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-                  <span>Cố Vấn Kỹ Thuật AI</span>
-                  <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono font-medium">Gemini 3.1</span>
+              <div class="min-w-0">
+                <h3 class="text-xs font-bold text-white flex items-center gap-1 sm:gap-1.5 truncate">
+                  <span class="truncate">Cố Vấn Kỹ Thuật AI</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono font-medium shrink-0">Gemini 3.1</span>
                 </h3>
-                <p class="text-[10px] text-slate-400">Trò chuyện hỏi đáp kiến trúc & giải pháp kỹ thuật</p>
+                <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Trò chuyện kiến trúc & CSDL</p>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button onclick="resetAdvisorChat()" id="btnResetAdvisorChat" class="hidden text-[10px] px-2 py-0.5 rounded-full border border-[#3c4043] text-slate-400 hover:text-white hover:bg-slate-700/50 transition flex items-center gap-1" title="Làm mới cuộc trò chuyện">
-                <i class="fa-solid fa-rotate-right text-[9px]"></i> Làm mới
+                <i class="fa-solid fa-rotate-right text-[9px]"></i> <span class="hidden xs:inline">Làm mới</span>
               </button>
-              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1 font-medium">
+              <span class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1 font-medium">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sẵn sàng
               </span>
             </div>
           </div>
 
           <!-- Middle Content / Interactive AI Chat Stream -->
-          <div id="advisorOutputArea" class="flex-1 w-full my-2.5 overflow-y-auto select-text space-y-3 pr-1 text-xs scroll-smooth">
+          <div id="advisorOutputArea" class="flex-1 w-full my-2 sm:my-2.5 overflow-y-auto select-text space-y-2.5 pr-1 text-xs scroll-smooth min-h-0">
             <!-- Default Welcome & Quick Prompts (visible before chatting) -->
-            <div id="advisorDefaultView" class="flex flex-col items-center justify-center min-h-[180px] text-center space-y-3 py-4">
+            <div id="advisorDefaultView" class="flex flex-col items-center justify-center min-h-[120px] sm:min-h-[160px] text-center space-y-2 sm:space-y-3 py-2 sm:py-3">
               <div class="space-y-1">
                 <p class="text-xs font-semibold text-slate-200">Nhóm đang cần tư vấn kiến trúc hay phản biện đồ án?</p>
-                <p class="text-[11px] text-slate-400 max-w-sm">Bấm chọn câu hỏi mẫu bên dưới hoặc gõ thắc mắc vào ô bên dưới để trò chuyện với AI:</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 max-w-sm">Chọn câu hỏi mẫu bên dưới hoặc gõ thắc mắc vào ô để hỏi AI:</p>
               </div>
               
-              <!-- Quick Prompt Pills -->
-              <div class="flex flex-wrap items-center justify-center gap-2 max-w-md pt-1">
+              <!-- Quick Prompt Pills (Horizontal scrollable on mobile) -->
+              <div class="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto pb-1 pt-1 w-full px-1 justify-start sm:justify-center">
                 <button onclick="quickAskAdvisor('Gợi ý thiết kế các bảng cơ sở dữ liệu (Database Schema) tối ưu cho đề tài này')" 
-                  class="px-3 py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm">
+                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
                   <i class="fa-solid fa-database text-[#8ab4f8]"></i>
-                  <span>Thiết kế bảng CSDL (ERD)</span>
+                  <span>Bảng CSDL (ERD)</span>
                 </button>
                 <button onclick="quickAskAdvisor('So sánh ưu và nhược điểm các công nghệ (Tech Stack) nên chọn cho đề tài tốt nghiệp này')" 
-                  class="px-3 py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm">
+                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
                   <i class="fa-solid fa-scale-balanced text-amber-400"></i>
-                  <span>Nên chọn Tech Stack nào?</span>
+                  <span>Chọn Tech Stack</span>
                 </button>
                 <button onclick="quickAskAdvisor('Lập dàn ý các chương và mục lục chuẩn cho Báo cáo Đồ án nộp Giảng viên hướng dẫn')" 
-                  class="px-3 py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm">
+                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
                   <i class="fa-solid fa-file-lines text-emerald-400"></i>
-                  <span>Dàn ý Báo cáo nộp GVHD</span>
+                  <span>Dàn ý Báo cáo GVHD</span>
                 </button>
               </div>
             </div>
 
             <!-- Messages Stream Container -->
-            <div id="advisorChatMessages" class="space-y-3.5"></div>
+            <div id="advisorChatMessages" class="space-y-3"></div>
           </div>
 
           <!-- Bottom Prompt Input -->
-          <div class="w-full pt-2 border-t border-[#3c4043] flex items-center gap-2 z-10 shrink-0">
-            <input type="text" id="advisorInput" placeholder="Nhập câu hỏi kỹ thuật, kiến trúc, CSDL... (Enter để gửi)" 
+          <div class="w-full pt-2 border-t border-[#3c4043] flex items-center gap-1.5 sm:gap-2 z-10 shrink-0">
+            <input type="text" id="advisorInput" placeholder="Nhập câu hỏi kỹ thuật, CSDL... (Enter để gửi)" 
               onkeydown="if(event.key==='Enter') submitAdvisorQuestion()"
-              class="flex-1 px-3.5 py-2 rounded-full border border-[#3c4043] bg-[#1e1f20] text-xs text-white focus:outline-none focus:border-[#8ab4f8] placeholder:text-slate-500">
+              class="flex-1 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border border-[#3c4043] bg-[#1e1f20] text-xs text-white focus:outline-none focus:border-[#8ab4f8] placeholder:text-slate-500">
             <button onclick="submitAdvisorQuestion()" id="btnAskAdvisor" 
-              class="px-4 py-2 rounded-full btn-primary font-medium text-xs flex items-center gap-1.5 shadow transition shrink-0 hover:opacity-90">
+              class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full btn-primary font-medium text-xs flex items-center gap-1 shadow transition shrink-0 hover:opacity-90">
               <i class="fa-solid fa-paper-plane text-[10px]"></i>
-              <span>Gửi</span>
+              <span class="hidden xs:inline">Gửi</span>
             </button>
           </div>
         </div>
@@ -374,38 +381,39 @@
   </div>
 
   <!-- FLOATING BOTTOM CONTROL DOCK -->
-  <footer style="background-color: var(--footer-bg); border-top: 1px solid var(--border-color);" class="h-20 px-6 flex items-center justify-between select-none relative transition-colors">
+  <footer style="background-color: var(--footer-bg); border-top: 1px solid var(--border-color);" class="h-16 sm:h-20 px-2 sm:px-6 flex items-center justify-between select-none relative transition-colors shrink-0">
     
-    <!-- Left: Meeting Code -->
-    <div class="flex items-center gap-2 text-sm">
+    <!-- Left: Meeting Code (Desktop / Tablet) -->
+    <div class="hidden md:flex items-center gap-2 text-sm">
       <span id="bottomMeetingCode" class="font-medium font-mono">teamup-dev-warroom</span>
-      <button onclick="copyMeetingLink()" class="text-xs hover:opacity-80" style="color: var(--text-sub);" title="Sao chép link">
+      <button onclick="copyMeetingLink()" class="text-xs hover:opacity-80 p-1" style="color: var(--text-sub);" title="Sao chép link">
         <i class="fa-regular fa-copy"></i>
       </button>
     </div>
 
     <!-- Center: Main Meeting Controls -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-1.5 sm:gap-3 mx-auto md:mx-0">
       <!-- Mic Mute Button -->
       <button onclick="toggleMic()" id="btnMic" class="meet-btn" title="Tắt Micro">
-        <i class="fa-solid fa-microphone text-sm"></i>
+        <i class="fa-solid fa-microphone text-xs sm:text-sm"></i>
       </button>
 
       <!-- Camera On/Off Button -->
       <button onclick="toggleCam()" id="btnCam" class="meet-btn active" title="Bật Camera">
-        <i class="fa-solid fa-video-slash text-sm"></i>
+        <i class="fa-solid fa-video-slash text-xs sm:text-sm"></i>
       </button>
 
-      <button onclick="toggleScreenShare()" id="btnScreen" class="meet-btn" title="Chia sẻ màn hình">
-        <i class="fa-solid fa-arrow-up-from-bracket text-sm"></i>
+      <!-- Screen Share (Hidden on small mobile) -->
+      <button onclick="toggleScreenShare()" id="btnScreen" class="meet-btn hidden sm:flex" title="Chia sẻ màn hình">
+        <i class="fa-solid fa-arrow-up-from-bracket text-xs sm:text-sm"></i>
       </button>
 
       <!-- Floating Reactions Trigger -->
       <div class="relative">
         <button onclick="toggleReactionMenu()" id="btnReaction" class="meet-btn" title="Thả cảm xúc">
-          <i class="fa-regular fa-face-smile text-sm"></i>
+          <i class="fa-regular fa-face-smile text-xs sm:text-sm"></i>
         </button>
-        <div id="reactionMenu" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 px-3 py-2 rounded-full border shadow-2xl flex items-center gap-2 text-lg" style="background-color: var(--bg-tile); border-color: var(--border-color);">
+        <div id="reactionMenu" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 px-3 py-2 rounded-full border shadow-2xl flex items-center gap-2 text-lg z-50" style="background-color: var(--bg-tile); border-color: var(--border-color);">
           <button onclick="sendReaction('🔥')" class="hover:scale-125 transition">🔥</button>
           <button onclick="sendReaction('🚀')" class="hover:scale-125 transition">🚀</button>
           <button onclick="sendReaction('❤️')" class="hover:scale-125 transition">❤️</button>
@@ -415,22 +423,22 @@
       </div>
 
       <!-- End Call Button -->
-      <button onclick="leaveCall()" class="px-6 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30" title="Rời cuộc gọi">
-        <i class="fa-solid fa-phone-slash text-sm"></i>
+      <button onclick="leaveCall()" class="px-4 sm:px-6 h-10 sm:h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center transition shadow-md shadow-rose-600/30 shrink-0" title="Rời cuộc gọi">
+        <i class="fa-solid fa-phone-slash text-xs sm:text-sm"></i>
       </button>
     </div>
 
     <!-- Right: Drawer Toggles -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1 sm:gap-2">
       <button onclick="openSideTab('kanban')" id="btnKanbanToggle" class="meet-btn accent" title="Bảng việc Kanban">
-        <i class="fa-solid fa-table-columns text-sm"></i>
+        <i class="fa-solid fa-table-columns text-xs sm:text-sm"></i>
       </button>
       <button onclick="openSideTab('chat')" id="btnChatToggle" class="meet-btn relative" title="Trò chuyện trong cuộc họp">
-        <i class="fa-solid fa-message text-sm"></i>
-        <span id="bottomChatUnreadBadge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[10px] min-w-[18px] text-center shadow-md">0</span>
+        <i class="fa-solid fa-message text-xs sm:text-sm"></i>
+        <span id="bottomChatUnreadBadge" class="hidden absolute -top-1 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[9px] min-w-[16px] text-center shadow-md">0</span>
       </button>
       <button onclick="openSideTab('members')" id="btnMembersToggle" class="meet-btn" title="Danh sách thành viên">
-        <i class="fa-solid fa-user-group text-sm"></i>
+        <i class="fa-solid fa-user-group text-xs sm:text-sm"></i>
       </button>
     </div>
 

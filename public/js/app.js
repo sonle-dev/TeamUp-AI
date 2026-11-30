@@ -493,7 +493,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 7. Sprint Deadline & Progress Tracker (Lựa chọn 2 - Modal & Date Picker)
   const savedDeadline = localStorage.getItem(`teamup_deadline_${roomId}`) || 'Hạn nộp: Còn 5 ngày';
   const deadlineTextEl = document.getElementById('sprintDeadlineText');
+  const deadlineMobileEl = document.getElementById('sprintDeadlineMobileText');
   if (deadlineTextEl) deadlineTextEl.innerText = savedDeadline;
+  if (deadlineMobileEl) {
+    deadlineMobileEl.innerText = savedDeadline.includes('Còn ') ? savedDeadline.split('Còn ')[1].split(' (')[0] : '5 ngày';
+  }
 
   // Helper to format remaining days from date string YYYY-MM-DD
   function getRemainingDaysInfo(targetDateStr) {
@@ -605,6 +609,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       : `Hạn nộp: ${info.text}`;
 
     if (deadlineTextEl) deadlineTextEl.innerText = formattedText;
+    const deadlineMobileEl = document.getElementById('sprintDeadlineMobileText');
+    if (deadlineMobileEl) {
+      deadlineMobileEl.innerText = info.diffDays >= 0 ? `${info.diffDays} ngày` : 'Quá hạn';
+    }
 
     localStorage.setItem(`teamup_deadline_${roomId}`, formattedText);
     localStorage.setItem(`teamup_deadline_date_${roomId}`, dateVal);
@@ -620,6 +628,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   socket.on('deadline-updated', ({ deadline, date, goal }) => {
     if (deadline && deadlineTextEl) {
       deadlineTextEl.innerText = deadline;
+      const deadlineMobileEl = document.getElementById('sprintDeadlineMobileText');
+      if (deadlineMobileEl) {
+        deadlineMobileEl.innerText = deadline.includes('Còn ') ? deadline.split('Còn ')[1].split(' (')[0] : '5 ngày';
+      }
       localStorage.setItem(`teamup_deadline_${roomId}`, deadline);
       if (date) localStorage.setItem(`teamup_deadline_date_${roomId}`, date);
       if (goal) localStorage.setItem(`teamup_deadline_goal_${roomId}`, goal);
