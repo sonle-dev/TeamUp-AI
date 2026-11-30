@@ -320,6 +320,7 @@ module.exports = function setupSignaling(io) {
     socket.on('send-chat', ({ roomId: rawRoomId, message, senderName, senderAvatar, senderRole }) => {
       const roomId = cleanRoomId(rawRoomId);
       if (!message || !message.trim()) return;
+      const now = new Date();
       const chatItem = {
         id: 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         senderId: socket.id,
@@ -327,7 +328,8 @@ module.exports = function setupSignaling(io) {
         senderAvatar: senderAvatar || '',
         senderRole: senderRole || 'Thành viên',
         message: message.trim(),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        createdAt: Date.now(),
+        timestamp: now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })
       };
       io.in(roomId).emit('chat-received', chatItem);
     });
@@ -339,6 +341,7 @@ module.exports = function setupSignaling(io) {
       const text = message.trim();
 
       // 1. Broadcast user's message immediately to all peers in the room
+      const now = new Date();
       const userItem = {
         id: 'adv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         isAi: false,
@@ -347,7 +350,8 @@ module.exports = function setupSignaling(io) {
         senderAvatar: senderAvatar || '',
         senderRole: senderRole || 'Thành viên',
         message: text,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        createdAt: Date.now(),
+        timestamp: now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })
       };
 
       const room = rooms.get(roomId);
@@ -388,6 +392,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           answer = `Chào ${senderName}! Để mình trả lời trực tiếp câu hỏi: "${text}"...`;
         }
 
+        const now = new Date();
         const aiItem = {
           id: 'adv_ai_' + Date.now(),
           isAi: true,
@@ -395,7 +400,8 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           senderRole: 'AI Tech Lead',
           senderAvatar: '',
           message: answer,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          createdAt: Date.now(),
+          timestamp: now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })
         };
 
         if (room) {
@@ -410,6 +416,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
         const errMsg = (err.name === 'AbortError' || err.message.includes('aborted'))
           ? 'Quá trình phân tích chuyên sâu kéo dài quá thời gian chờ (timeout). Vui lòng gửi lại câu hỏi để AI thử lại nhé!'
           : err.message;
+        const now = new Date();
         const errAiItem = {
           id: 'adv_ai_err_' + Date.now(),
           isAi: true,
@@ -417,7 +424,8 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           senderRole: 'AI Tech Lead',
           senderAvatar: '',
           message: `⚠️ ${errMsg}`,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          createdAt: Date.now(),
+          timestamp: now.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit' })
         };
         if (room) room.advisorHistory.push(errAiItem);
         io.in(roomId).emit('advisor-thinking', { isThinking: false });

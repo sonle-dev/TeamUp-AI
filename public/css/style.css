@@ -210,54 +210,97 @@ body.layout-meet #videoStage {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 100%;
-}
-
-/* 1 Participant (Single Camera) */
-body.layout-meet #videoStage.grid-1 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-body.layout-meet #videoStage.grid-1 .tile {
-  max-width: 960px;
-  width: 100%;
-  height: auto;
-}
-
-/* 2 Participants (Side-by-side on desktop, stacked on mobile) */
-body.layout-meet #videoStage.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-content: center;
-  justify-items: center;
   gap: 0.75rem;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Hide spotlightArea and filmstripTrack when not in pinned / spotlight mode */
+#spotlightArea.hidden,
+#filmstripTrack.hidden,
+#videoStage:not(.has-pinned) #spotlightArea,
+#videoStage:not(.has-pinned) #filmstripTrack {
+  display: none !important;
+}
+
+/* 1 Participant (Single Camera - Tự động mở to, căn giữa cân đối không gian) */
+body.layout-meet #videoStage.grid-1 {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0.5rem !important;
+}
+body.layout-meet #videoStage.grid-1 .tile {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: min(100%, calc((100vh - 140px) * 16 / 9)) !important;
+  max-height: min(100%, calc(100vh - 140px)) !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: auto !important;
+  border-radius: 20px !important;
+}
+
+/* 2 Participants (Chia đôi cân xứng 50-50) */
+body.layout-meet #videoStage.grid-2 {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-auto-rows: 1fr !important;
+  align-content: center !important;
+  justify-items: center !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0.5rem !important;
 }
 @media (min-width: 768px) {
   body.layout-meet #videoStage.grid-2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-rows: unset !important;
+    grid-template-rows: 1fr !important;
   }
 }
+body.layout-meet #videoStage.grid-2 .tile {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: min(100%, calc((100vh - 140px) * 16 / 9)) !important;
+  max-height: min(100%, calc(100vh - 140px)) !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: auto !important;
+  border-radius: 16px !important;
+}
 
-/* 3-4 Participants */
+/* 3-4 Participants (Chia 4: Lưới 2x2) */
 body.layout-meet #videoStage.grid-4 {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-content: center;
-  justify-items: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 100%;
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: repeat(auto-fit, minmax(0, 1fr)) !important;
+  align-content: center !important;
+  justify-items: center !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0.5rem !important;
 }
 @media (min-width: 640px) {
   body.layout-meet #videoStage.grid-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+body.layout-meet #videoStage.grid-4 .tile {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: calc((100vh - 160px) / 2) !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: auto !important;
+  border-radius: 16px !important;
 }
 
 /* 5+ Participants */
@@ -403,6 +446,7 @@ body.layout-lecture #lectureScreenShareArea {
 
 /* ==========================================================================
    PIN / SPOTLIGHT MODE & FILMSTRIP TRACK
+   (Dành cho người được Ghim HOẶC khi phòng có từ 5 người trở lên)
    ========================================================================== */
 
 #videoStage.has-pinned {
@@ -413,9 +457,11 @@ body.layout-lecture #lectureScreenShareArea {
   justify-content: flex-start !important;
   overflow: hidden !important;
   padding: 0.25rem !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 
-#spotlightArea {
+#videoStage.has-pinned #spotlightArea {
   flex: 1 1 0% !important;
   min-width: 0 !important;
   min-height: 0 !important;
@@ -424,28 +470,31 @@ body.layout-lecture #lectureScreenShareArea {
   justify-content: center !important;
   position: relative !important;
   overflow: hidden !important;
-}
-
-#spotlightArea .tile {
   width: 100% !important;
   height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  aspect-ratio: 16 / 9;
-  border-radius: 16px;
+}
+
+#videoStage.has-pinned #spotlightArea .tile {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: min(100%, calc((100vh - 140px) * 16 / 9)) !important;
+  max-height: min(100%, calc(100vh - 140px)) !important;
+  aspect-ratio: 16 / 9 !important;
+  margin: auto !important;
+  border-radius: 20px !important;
   border: 2px solid #8ab4f8 !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
 }
 
-#spotlightArea .tile video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain !important;
+#videoStage.has-pinned #spotlightArea .tile video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
   background-color: #000000;
 }
 
-#filmstripTrack {
-  width: 210px !important;
+#videoStage.has-pinned #filmstripTrack {
+  width: 220px !important;
   flex-shrink: 0 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -529,18 +578,18 @@ body.layout-lecture #lectureScreenShareArea {
     padding: 0 !important;
   }
 
-  #spotlightArea {
+  #videoStage.has-pinned #spotlightArea {
     flex: 1 1 0% !important;
     width: 100% !important;
     min-height: 0 !important;
   }
 
-  #spotlightArea .tile {
+  #videoStage.has-pinned #spotlightArea .tile {
     max-height: calc(100vh - 220px) !important;
     border-radius: 12px !important;
   }
 
-  #filmstripTrack {
+  #videoStage.has-pinned #filmstripTrack {
     width: 100% !important;
     height: 86px !important;
     max-height: 86px !important;

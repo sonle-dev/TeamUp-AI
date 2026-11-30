@@ -208,6 +208,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   let pinnedTileId = null; // null | 'local' | peerId
+  let isAutoPinned = false; // true if auto-activated due to >= 5 participants
 
   function getAllTileElements() {
     const list = [];
@@ -224,10 +225,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     closeAllTileMenus();
+    const allTiles = getAllTileElements();
     if (pinnedTileId === id) {
-      setPinnedTile(null);
+      if (allTiles.length < 5) {
+        isAutoPinned = false;
+        setPinnedTile(null);
+      }
     } else {
-      setPinnedTile(id);
+      isAutoPinned = false;
+      setPinnedTile(id, false);
     }
   };
 
@@ -236,10 +242,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       event.stopPropagation();
     }
     closeAllTileMenus();
+    const allTiles = getAllTileElements();
     if (pinnedTileId === id) {
-      setPinnedTile(null);
+      if (allTiles.length < 5) {
+        isAutoPinned = false;
+        setPinnedTile(null);
+      }
     } else {
-      setPinnedTile(id);
+      isAutoPinned = false;
+      setPinnedTile(id, false);
     }
   };
 
@@ -265,12 +276,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  function setPinnedTile(targetId) {
+  function setPinnedTile(targetId, isAuto = false) {
     const spotlightArea = document.getElementById('spotlightArea');
     const filmstripTrack = document.getElementById('filmstripTrack');
     if (!videoStage || !spotlightArea || !filmstripTrack) return;
 
     pinnedTileId = targetId;
+    isAutoPinned = isAuto;
     const allTiles = getAllTileElements();
 
     if (!pinnedTileId) {
@@ -352,11 +364,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function updateVideoGridLayout() {
     if (!videoStage) return;
-    if (pinnedTileId) return;
-    const tiles = videoStage.querySelectorAll('.tile');
-    const count = tiles.length;
+    const allTiles = getAllTileElements();
+    const count = allTiles.length;
 
-    videoStage.classList.remove('grid-1', 'grid-2', 'grid-4', 'grid-multi');
+    // Rule: Khi có từ 5 người trở lên, tự động thu vào 1 bên hàng nhỏ và 1 người hiện chính
+    if (count >= 5) {
+      if (!pinnedTileId) {
+        const defaultPin = (remoteTiles.size > 0 ? remoteTiles.keys().next().value : 'local');
+        setPinnedTile(defaultPin, true);
+        return;
+      }
+    } else {
+      // Khi số người <= 4: nếu trước đó đang ở chế độ auto-pinned thì tự động mở lại lưới
+      if (pinnedTileId && isAutoPinned) {
+        setPinnedTile(null);
+        return;
+      }
+    }
+
+    if (pinnedTileId) return;
+
+    videoStage.classList.remove('grid-1', 'grid-2', 'grid-4', 'grid-multi', 'has-pinned');
     if (count <= 1) {
       videoStage.classList.add('grid-1');
     } else if (count === 2) {
@@ -1047,6 +1075,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     input.focus();
   };
 
+  function formatDisplayTime(item) {
+    if (item && item.createdAt) {
+      try {
+        return new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (e) {}
+    }
+    if (item && item.timestamp) {
+      if (typeof item.timestamp === 'number') {
+        try {
+          return new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+      }
+      return item.timestamp;
+    }
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
   socket.on('chat-received', (item) => {
     const container = document.getElementById('chatMessagesContainer');
     if (!container) return;
@@ -1069,7 +1114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="flex items-center gap-1.5 ${isMe ? 'justify-end' : ''} text-[10px] text-slate-400">
           <span class="font-semibold text-slate-200">${isMe ? 'Bạn' : item.senderName}</span>
           <span>•</span>
-          <span>${item.timestamp}</span>
+          <span>${formatDisplayTime(item)}</span>
         </div>
         <div class="p-2.5 rounded-2xl ${isMe ? 'bg-[#1a73e8] text-white rounded-tr-none' : 'bg-[#303134] text-slate-100 rounded-tl-none'} break-words">
           ${escapeHtml(item.message)}
@@ -1364,7 +1409,7 @@ diff --git a/config/db.js b/config/db.js
               <span class="px-1.5 py-0.2 rounded font-mono text-[9px] bg-purple-500/20 text-purple-300">${item.senderRole}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+              <span class="text-[9px] text-slate-500 font-mono">${formatDisplayTime(item)}</span>
               <button onclick="copySpecificAnswer('${answerId}')" class="hover:text-white transition flex items-center gap-1" title="Sao chép">
                 <i class="fa-regular fa-copy"></i>
               </button>
@@ -1392,7 +1437,7 @@ diff --git a/config/db.js b/config/db.js
             <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
               <span class="font-bold text-slate-300">Bạn</span>
               <span class="px-1.5 py-0.2 rounded font-mono text-[9px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${item.senderRole}</span>
-              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+              <span class="text-[9px] text-slate-500 font-mono">${formatDisplayTime(item)}</span>
             </div>
             <div class="bg-[#1a73e8] text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs leading-relaxed shadow-sm">
               ${escapeHtml(item.message)}
@@ -1407,7 +1452,7 @@ diff --git a/config/db.js b/config/db.js
             <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
               <span class="font-bold text-white">${item.senderName}</span>
               <span class="px-1.5 py-0.2 rounded font-mono text-[9px] border text-primary-var bg-primary-light" style="border-color: var(--primary-border);">${item.senderRole}</span>
-              <span class="text-[9px] text-slate-500 font-mono">${item.timestamp}</span>
+              <span class="text-[9px] text-slate-500 font-mono">${formatDisplayTime(item)}</span>
             </div>
             <div class="bg-[#292a2d] border border-[#3c4043] text-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs leading-relaxed shadow-sm">
               ${escapeHtml(item.message)}
