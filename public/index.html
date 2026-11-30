@@ -283,11 +283,6 @@
           </div>
 
         </div>
-      </div>
-            </button>
-          </div>
-
-        </div>
 
         <!-- Subtle Helper Notice / User State (Zero Clutter) -->
         <div id="identityContainer" class="pt-1">
@@ -393,6 +388,10 @@
             <button onclick="togglePreviewCam()" id="btnPreviewCam" 
               class="w-11 h-11 rounded-full flex items-center justify-center text-white bg-[#ea4335] hover:opacity-90 border border-white/10 shadow-lg transition" title="Bật/Tắt Camera">
               <i class="fa-solid fa-video-slash text-sm"></i>
+            </button>
+            <button onclick="toggleHardwareMirror()" id="btnPreviewMirror" 
+              class="w-11 h-11 rounded-full flex items-center justify-center text-white bg-[#1a73e8] hover:opacity-90 border border-white/10 shadow-lg transition" title="Lật gương camera (Soi gương / Góc nhìn người khác)">
+              <i class="fa-solid fa-arrows-left-right text-sm"></i>
             </button>
           </div>
         </div>
@@ -1117,6 +1116,41 @@
       }
     }
 
+    function isMirrorCameraEnabled() {
+      const saved = localStorage.getItem('teamup_mirror_cam');
+      return saved !== null ? saved === 'true' : true;
+    }
+
+    function applyPreviewMirror(enabled) {
+      const videoEl = document.getElementById('hardwarePreviewVideo');
+      const btnMirror = document.getElementById('btnPreviewMirror');
+      if (videoEl) {
+        if (enabled) {
+          videoEl.classList.add('-scale-x-100');
+        } else {
+          videoEl.classList.remove('-scale-x-100');
+        }
+      }
+      if (btnMirror) {
+        if (enabled) {
+          btnMirror.classList.add('bg-[#1a73e8]', 'text-white');
+          btnMirror.classList.remove('bg-[#3c4043]', 'text-slate-300');
+          btnMirror.title = 'Lật gương camera: ĐANG BẬT (Bấm để xem đúng góc nhìn người khác)';
+        } else {
+          btnMirror.classList.remove('bg-[#1a73e8]');
+          btnMirror.classList.add('bg-[#3c4043]', 'text-slate-300');
+          btnMirror.title = 'Lật gương camera: ĐANG TẮT (Bấm để bật chế độ soi gương)';
+        }
+      }
+    }
+
+    function toggleHardwareMirror() {
+      const current = isMirrorCameraEnabled();
+      const next = !current;
+      localStorage.setItem('teamup_mirror_cam', next ? 'true' : 'false');
+      applyPreviewMirror(next);
+    }
+
     // 8. Meeting Room Navigation (Gated & Authenticated)
     function toggleNewMeetingDropdown() {
       const menu = document.getElementById('menuNewMeeting');
@@ -1216,6 +1250,7 @@
     // Startup Initialization
     syncUIAuthState();
     checkGoogleConfig();
+    applyPreviewMirror(isMirrorCameraEnabled());
 
     const startParams = new URLSearchParams(window.location.search);
     const targetRoom = startParams.get('room');

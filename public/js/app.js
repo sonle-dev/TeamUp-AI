@@ -92,6 +92,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             localVideo.srcObject = window.webrtc.localStream;
           }
           localVideo.classList.remove('hidden');
+          const isMirror = (window.settings && window.settings.isMirrorCam) ? window.settings.isMirrorCam() : (localStorage.getItem('teamup_mirror_cam') !== 'false');
+          if (isMirror) localVideo.classList.add('-scale-x-100');
+          else localVideo.classList.remove('-scale-x-100');
         }
         if (localAvatar) localAvatar.classList.add('hidden');
       } else {
@@ -861,7 +864,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.classList.add('accent');
       if (localVideo) {
         localVideo.srcObject = res.stream;
-        localVideo.classList.remove('hidden');
+        localVideo.classList.remove('hidden', '-scale-x-100');
       }
       if (localAvatar) localAvatar.classList.add('hidden');
       setPinnedTile('local');
@@ -871,7 +874,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (localVideo) localVideo.classList.add('hidden');
         if (localAvatar) localAvatar.classList.remove('hidden');
       } else {
-        if (localVideo) localVideo.srcObject = webrtc.localStream;
+        if (localVideo) {
+          localVideo.srcObject = webrtc.localStream;
+          if (settings.isMirrorCam()) localVideo.classList.add('-scale-x-100');
+        }
       }
       if (pinnedTileId === 'local') {
         setPinnedTile(null);

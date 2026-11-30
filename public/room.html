@@ -195,10 +195,14 @@
               <i class="fa-solid fa-ellipsis-vertical"></i>
             </button>
             <!-- Dropdown Menu -->
-            <div id="tileMenu-local" class="tile-dropdown-menu hidden absolute right-0 top-10 w-44 rounded-xl border border-[#3c4043] bg-[#202124] shadow-2xl py-1.5 z-40 text-xs">
+            <div id="tileMenu-local" class="tile-dropdown-menu hidden absolute right-0 top-10 w-48 rounded-xl border border-[#3c4043] bg-[#202124] shadow-2xl py-1.5 z-40 text-xs">
               <button onclick="togglePinTile('local', event)" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 text-slate-200">
                 <i class="pin-menu-icon fa-solid fa-thumbtack w-4 text-[#8ab4f8]"></i>
                 <span class="pin-menu-text">Ghim màn hình</span>
+              </button>
+              <button onclick="settings.toggleMirrorCam(!settings.isMirrorCam()); closeAllTileMenus(); event.stopPropagation();" class="w-full px-3 py-2 text-left hover:bg-white/10 flex items-center gap-2 text-slate-200">
+                <i class="fa-solid fa-arrows-left-right w-4 text-emerald-400"></i>
+                <span id="tileMenuMirrorText">Lật gương camera</span>
               </button>
             </div>
           </div>
@@ -823,6 +827,19 @@
                 <option>Tự động phát hiện (Webcam HD tích hợp / Ảo)</option>
                 <option>OBS Virtual Camera</option>
               </select>
+            </div>
+
+            <!-- Camera Mirror Toggle Switch -->
+            <div class="pt-3 border-t flex items-center justify-between" style="border-color: var(--border-color);">
+              <div>
+                <label for="checkMirrorLocalVideo" class="text-xs font-semibold cursor-pointer flex items-center gap-2">
+                  <i class="fa-solid fa-arrows-left-right text-primary-var"></i> Lật gương camera của tôi (Mirror Camera Video)
+                </label>
+                <p class="text-[11px] mt-0.5" style="color: var(--text-sub);">
+                  Bật để bạn nhìn mình như soi gương. Tắt đi nếu muốn xem camera đúng hướng thực tế như người khác nhìn thấy bạn.
+                </p>
+              </div>
+              <input type="checkbox" id="checkMirrorLocalVideo" onchange="settings.toggleMirrorCam(this.checked)" checked class="w-4 h-4 rounded accent-indigo-500 cursor-pointer shrink-0">
             </div>
 
             <div class="pt-2 border-t flex items-center justify-between" style="border-color: var(--border-color);">

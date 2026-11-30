@@ -29,6 +29,13 @@ class SettingsManager {
     const modelSelect = document.getElementById('modalModelSelect');
     if (modelSelect) modelSelect.value = savedModel;
 
+    // 5. Initialize Camera Mirror mode
+    const savedMirror = localStorage.getItem('teamup_mirror_cam');
+    const isMirror = savedMirror !== null ? savedMirror === 'true' : true;
+    this.applyMirrorCam(isMirror);
+    const mirrorCheck = document.getElementById('checkMirrorLocalVideo');
+    if (mirrorCheck) mirrorCheck.checked = isMirror;
+
     // Listen for OS color scheme change
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
       const mode = localStorage.getItem('teamup_theme_mode') || 'system';
@@ -192,6 +199,35 @@ class SettingsManager {
         input.type = 'password';
         if (icon) icon.className = 'fa-solid fa-eye';
       }
+    }
+  }
+
+  isMirrorCam() {
+    const saved = localStorage.getItem('teamup_mirror_cam');
+    return saved !== null ? saved === 'true' : true;
+  }
+
+  toggleMirrorCam(enabled) {
+    localStorage.setItem('teamup_mirror_cam', enabled ? 'true' : 'false');
+    this.applyMirrorCam(enabled);
+  }
+
+  applyMirrorCam(enabled) {
+    const localVideo = document.getElementById('localVideo');
+    if (localVideo) {
+      if (enabled) {
+        localVideo.classList.add('-scale-x-100');
+      } else {
+        localVideo.classList.remove('-scale-x-100');
+      }
+    }
+
+    const mirrorCheck = document.getElementById('checkMirrorLocalVideo');
+    if (mirrorCheck) mirrorCheck.checked = enabled;
+
+    const menuMirrorText = document.getElementById('tileMenuMirrorText');
+    if (menuMirrorText) {
+      menuMirrorText.textContent = enabled ? 'Lật gương: Đang bật' : 'Lật gương: Đang tắt';
     }
   }
 }
