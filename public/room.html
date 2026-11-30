@@ -2,7 +2,7 @@
 <html lang="vi" class="h-full">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>TeamUp AI - Không Gian Họp Nhóm & Điều Phối Đồ Án</title>
   
   <!-- Tailwind CSS & FontAwesome -->
@@ -172,14 +172,14 @@
       </div>
 
       <!-- VIDEO TILES GRID -->
-      <main id="videoStage" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 h-full transition-all duration-300">
+      <main id="videoStage" class="flex-1 w-full h-full p-1 sm:p-2 overflow-hidden transition-all duration-300">
         
         <!-- TILE 1: LOCAL USER (Camera / Screen Share / Avatar) -->
         <div id="localTile" class="tile group">
           <video id="localVideo" autoplay playsinline muted class="w-full h-full object-cover hidden -scale-x-100"></video>
 
-          <div id="localAvatar" class="flex flex-col items-center justify-center">
-            <div id="localAvatarBadge" class="w-28 h-28 md:w-32 md:h-32 rounded-full overflow-hidden flex items-center justify-center text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">
+          <div id="localAvatar" class="flex flex-col items-center justify-center w-full h-full">
+            <div id="localAvatarBadge" class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full overflow-hidden flex items-center justify-center text-2xl sm:text-3xl font-bold text-white shadow-2xl ring-4 ring-white/10">
               <span id="localInitials">TU</span>
             </div>
           </div>
@@ -188,78 +188,6 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="localUserTag">Bạn</span>
             <i id="tileMicIcon" class="fa-solid fa-microphone text-[10px] text-slate-300 ml-1"></i>
-          </div>
-        </div>
-
-        <!-- SMART COPILOT TILE: AI ARCHITECTURE & CAPSTONE ADVISOR (Lựa chọn 3) -->
-        <div id="copilotTile" class="tile group flex flex-col justify-between p-3 sm:p-4 overflow-hidden relative" style="background-color: var(--bg-tile);">
-          <!-- Top Tile Header -->
-          <div class="flex items-center justify-between w-full pb-2 sm:pb-2.5 border-b border-[#3c4043] z-10 shrink-0">
-            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-xs sm:text-sm font-bold shadow-sm shrink-0">
-                <i class="fa-solid fa-brain"></i>
-              </div>
-              <div class="min-w-0">
-                <h3 class="text-xs font-bold text-white flex items-center gap-1 sm:gap-1.5 truncate">
-                  <span class="truncate">Cố Vấn Kỹ Thuật AI</span>
-                  <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono font-medium shrink-0">Gemini 3.1</span>
-                </h3>
-                <p class="text-[9px] sm:text-[10px] text-slate-400 truncate">Trò chuyện kiến trúc & CSDL</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <button onclick="resetAdvisorChat()" id="btnResetAdvisorChat" class="hidden text-[10px] px-2 py-0.5 rounded-full border border-[#3c4043] text-slate-400 hover:text-white hover:bg-slate-700/50 transition flex items-center gap-1" title="Làm mới cuộc trò chuyện">
-                <i class="fa-solid fa-rotate-right text-[9px]"></i> <span class="hidden xs:inline">Làm mới</span>
-              </button>
-              <span class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1 font-medium">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sẵn sàng
-              </span>
-            </div>
-          </div>
-
-          <!-- Middle Content / Interactive AI Chat Stream -->
-          <div id="advisorOutputArea" class="flex-1 w-full my-2 sm:my-2.5 overflow-y-auto select-text space-y-2.5 pr-1 text-xs scroll-smooth min-h-0">
-            <!-- Default Welcome & Quick Prompts (visible before chatting) -->
-            <div id="advisorDefaultView" class="flex flex-col items-center justify-center min-h-[120px] sm:min-h-[160px] text-center space-y-2 sm:space-y-3 py-2 sm:py-3">
-              <div class="space-y-1">
-                <p class="text-xs font-semibold text-slate-200">Nhóm đang cần tư vấn kiến trúc hay phản biện đồ án?</p>
-                <p class="text-[10px] sm:text-[11px] text-slate-400 max-w-sm">Chọn câu hỏi mẫu bên dưới hoặc gõ thắc mắc vào ô để hỏi AI:</p>
-              </div>
-              
-              <!-- Quick Prompt Pills (Horizontal scrollable on mobile) -->
-              <div class="flex items-center gap-1.5 sm:gap-2 max-w-full overflow-x-auto pb-1 pt-1 w-full px-1 justify-start sm:justify-center">
-                <button onclick="quickAskAdvisor('Gợi ý thiết kế các bảng cơ sở dữ liệu (Database Schema) tối ưu cho đề tài này')" 
-                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
-                  <i class="fa-solid fa-database text-[#8ab4f8]"></i>
-                  <span>Bảng CSDL (ERD)</span>
-                </button>
-                <button onclick="quickAskAdvisor('So sánh ưu và nhược điểm các công nghệ (Tech Stack) nên chọn cho đề tài tốt nghiệp này')" 
-                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
-                  <i class="fa-solid fa-scale-balanced text-amber-400"></i>
-                  <span>Chọn Tech Stack</span>
-                </button>
-                <button onclick="quickAskAdvisor('Lập dàn ý các chương và mục lục chuẩn cho Báo cáo Đồ án nộp Giảng viên hướng dẫn')" 
-                  class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[10px] sm:text-[11px] text-slate-200 transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap">
-                  <i class="fa-solid fa-file-lines text-emerald-400"></i>
-                  <span>Dàn ý Báo cáo GVHD</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Messages Stream Container -->
-            <div id="advisorChatMessages" class="space-y-3"></div>
-          </div>
-
-          <!-- Bottom Prompt Input -->
-          <div class="w-full pt-2 border-t border-[#3c4043] flex items-center gap-1.5 sm:gap-2 z-10 shrink-0">
-            <input type="text" id="advisorInput" placeholder="Nhập câu hỏi kỹ thuật, CSDL... (Enter để gửi)" 
-              onkeydown="if(event.key==='Enter') submitAdvisorQuestion()"
-              class="flex-1 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border border-[#3c4043] bg-[#1e1f20] text-xs text-white focus:outline-none focus:border-[#8ab4f8] placeholder:text-slate-500">
-            <button onclick="submitAdvisorQuestion()" id="btnAskAdvisor" 
-              class="px-3 py-1.5 sm:px-4 sm:py-2 rounded-full btn-primary font-medium text-xs flex items-center gap-1 shadow transition shrink-0 hover:opacity-90">
-              <i class="fa-solid fa-paper-plane text-[10px]"></i>
-              <span class="hidden xs:inline">Gửi</span>
-            </button>
           </div>
         </div>
 
@@ -281,19 +209,94 @@
         </button>
       </div>
 
-      <!-- Panel Tabs (Kanban / In-call Chat / Members) -->
-      <div class="flex border-b text-xs" style="background-color: var(--bg-panel-sub); border-color: var(--border-color);">
-        <button onclick="setSideTab('kanban')" id="tabBtn-kanban" class="flex-1 py-2.5 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-table-columns"></i> Kanban
+      <!-- Panel Tabs (AI Copilot / Kanban / In-call Chat / Members) -->
+      <div class="flex border-b text-xs overflow-x-auto whitespace-nowrap scrollbar-none" style="background-color: var(--bg-panel-sub); border-color: var(--border-color);">
+        <button onclick="setSideTab('ai')" id="tabBtn-ai" class="flex-1 py-2.5 px-2 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-brain text-purple-400"></i> <span>Cố vấn AI</span>
         </button>
-        <button onclick="setSideTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative">
+        <button onclick="setSideTab('kanban')" id="tabBtn-kanban" class="flex-1 py-2.5 px-2 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-table-columns"></i> <span>Kanban</span>
+        </button>
+        <button onclick="setSideTab('chat')" id="tabBtn-chat" class="flex-1 py-2.5 px-2 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative shrink-0">
           <i class="fa-solid fa-message text-[#8ab4f8]"></i>
           <span>Trò chuyện</span>
           <span id="chatUnreadBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white font-bold text-[10px] min-w-[18px] text-center shadow-sm">0</span>
         </button>
-        <button onclick="setSideTab('members')" id="tabBtn-members" class="flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-users text-emerald-400"></i> Thành viên
+        <button onclick="setSideTab('members')" id="tabBtn-members" class="flex-1 py-2.5 px-2 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-users text-emerald-400"></i> <span>Thành viên</span>
         </button>
+      </div>
+
+      <!-- TAB 0: AI TECH LEAD COPILOT (Cố vấn AI) -->
+      <div id="panel-ai" class="flex-1 flex flex-col h-full overflow-hidden p-3.5 space-y-2.5">
+        <!-- Top Tile Header -->
+        <div class="flex items-center justify-between w-full pb-2 border-b border-[#3c4043] z-10 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-[#1a73e8] to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-sm shrink-0">
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5 truncate">
+                <span>Cố Vấn Kỹ Thuật AI</span>
+                <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 font-mono font-medium">Gemini 3.1</span>
+              </h3>
+              <p class="text-[10px] text-slate-400 truncate">Trò chuyện kiến trúc & CSDL</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="resetAdvisorChat()" id="btnResetAdvisorChat" class="hidden text-[10px] px-2 py-0.5 rounded-full border border-[#3c4043] text-slate-400 hover:text-white hover:bg-slate-700/50 transition flex items-center gap-1" title="Làm mới cuộc trò chuyện">
+              <i class="fa-solid fa-rotate-right text-[9px]"></i> <span class="hidden xs:inline">Làm mới</span>
+            </button>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center gap-1 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Sẵn sàng
+            </span>
+          </div>
+        </div>
+
+        <!-- Middle Content / Interactive AI Chat Stream -->
+        <div id="advisorOutputArea" class="flex-1 w-full overflow-y-auto select-text space-y-2.5 pr-1 text-xs scroll-smooth min-h-0">
+          <!-- Default Welcome & Quick Prompts (visible before chatting) -->
+          <div id="advisorDefaultView" class="flex flex-col items-center justify-center min-h-[140px] text-center space-y-2 py-2">
+            <div class="space-y-1">
+              <p class="text-xs font-semibold text-slate-200">Nhóm đang cần tư vấn kiến trúc hay phản biện đồ án?</p>
+              <p class="text-[11px] text-slate-400 max-w-sm">Chọn câu hỏi mẫu bên dưới hoặc gõ thắc mắc vào ô:</p>
+            </div>
+            
+            <!-- Quick Prompt Pills -->
+            <div class="flex flex-col gap-1.5 w-full pt-1">
+              <button onclick="quickAskAdvisor('Gợi ý thiết kế các bảng cơ sở dữ liệu (Database Schema) tối ưu cho đề tài này')" 
+                class="w-full text-left px-3 py-2 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-database text-[#8ab4f8] shrink-0"></i>
+                <span class="truncate">Thiết kế bảng CSDL (ERD)</span>
+              </button>
+              <button onclick="quickAskAdvisor('So sánh ưu và nhược điểm các công nghệ (Tech Stack) nên chọn cho đề tài tốt nghiệp này')" 
+                class="w-full text-left px-3 py-2 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-scale-balanced text-amber-400 shrink-0"></i>
+                <span class="truncate">Nên chọn Tech Stack nào?</span>
+              </button>
+              <button onclick="quickAskAdvisor('Lập dàn ý các chương và mục lục chuẩn cho Báo cáo Đồ án nộp Giảng viên hướng dẫn')" 
+                class="w-full text-left px-3 py-2 rounded-xl border border-[#3c4043] bg-[#292a2d] hover:border-[#8ab4f8] text-[11px] text-slate-200 transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-file-lines text-emerald-400 shrink-0"></i>
+                <span class="truncate">Dàn ý Báo cáo nộp GVHD</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Stream Container -->
+          <div id="advisorChatMessages" class="space-y-3"></div>
+        </div>
+
+        <!-- Bottom Prompt Input -->
+        <div class="w-full pt-2 border-t border-[#3c4043] flex items-center gap-2 z-10 shrink-0">
+          <input type="text" id="advisorInput" placeholder="Hỏi kiến trúc, CSDL... (Enter để gửi)" 
+            onkeydown="if(event.key==='Enter') submitAdvisorQuestion()"
+            class="flex-1 px-3.5 py-2 rounded-full border border-[#3c4043] bg-[#1e1f20] text-sm text-white focus:outline-none focus:border-[#8ab4f8] placeholder:text-slate-500">
+          <button onclick="submitAdvisorQuestion()" id="btnAskAdvisor" 
+            class="px-3.5 py-2 rounded-full btn-primary font-medium text-xs flex items-center gap-1.5 shadow transition shrink-0 hover:opacity-90">
+            <i class="fa-solid fa-paper-plane text-[10px]"></i>
+            <span>Gửi</span>
+          </button>
+        </div>
       </div>
 
       <!-- TAB 1: KANBAN & CHIA VIỆC TỰ ĐỘNG -->
@@ -430,7 +433,10 @@
 
     <!-- Right: Drawer Toggles -->
     <div class="flex items-center gap-1 sm:gap-2">
-      <button onclick="openSideTab('kanban')" id="btnKanbanToggle" class="meet-btn accent" title="Bảng việc Kanban">
+      <button onclick="openSideTab('ai')" id="btnAiToggle" class="meet-btn accent" title="Cố vấn AI Tech Lead">
+        <i class="fa-solid fa-brain text-xs sm:text-sm text-purple-300"></i>
+      </button>
+      <button onclick="openSideTab('kanban')" id="btnKanbanToggle" class="meet-btn" title="Bảng việc Kanban">
         <i class="fa-solid fa-table-columns text-xs sm:text-sm"></i>
       </button>
       <button onclick="openSideTab('chat')" id="btnChatToggle" class="meet-btn relative" title="Trò chuyện trong cuộc họp">

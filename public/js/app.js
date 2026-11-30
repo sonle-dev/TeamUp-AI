@@ -204,6 +204,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   };
 
+  function updateVideoGridLayout() {
+    if (!videoStage) return;
+    const tiles = videoStage.querySelectorAll('.tile');
+    const count = tiles.length;
+
+    videoStage.classList.remove('grid-1', 'grid-2', 'grid-4', 'grid-multi');
+    if (count <= 1) {
+      videoStage.classList.add('grid-1');
+    } else if (count === 2) {
+      videoStage.classList.add('grid-2');
+    } else if (count <= 4) {
+      videoStage.classList.add('grid-4');
+    } else {
+      videoStage.classList.add('grid-multi');
+    }
+  }
+
   function ensurePeerTile(peerId, stream = null) {
     let tile = remoteTiles.get(peerId);
     const info = peerMetadata.get(peerId) || { name: `Thành viên (${peerId.slice(0, 5)})`, role: 'Thành viên', avatar: '', isCamOn: false, isMicOn: true };
@@ -260,6 +277,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         videoStage.appendChild(tile);
       }
       remoteTiles.set(peerId, tile);
+      updateVideoGridLayout();
     } else {
       const nameEl = tile.querySelector('.peer-name');
       if (nameEl) nameEl.innerText = info.name;
@@ -291,6 +309,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (tile) {
       tile.remove();
       remoteTiles.delete(peerId);
+      updateVideoGridLayout();
     }
   }
 
@@ -309,6 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.webrtc = webrtc;
   await webrtc.initLocalStream(initialMicOn, initialCamOn);
   syncControlButtons(webrtc.isMicOn, webrtc.isCamOn);
+  updateVideoGridLayout();
 
   // Host Waiting Room DOM elements
   const hostWaitingOverlay = document.getElementById('hostWaitingOverlay');
@@ -766,11 +786,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   function updateSidePanelButtonStates() {
+    const btnAi = document.getElementById('btnAiToggle');
     const btnKanban = document.getElementById('btnKanbanToggle');
     const btnChat = document.getElementById('btnChatToggle');
     const btnMembers = document.getElementById('btnMembersToggle');
-    [btnKanban, btnChat, btnMembers].forEach(b => b?.classList.remove('accent'));
+    [btnAi, btnKanban, btnChat, btnMembers].forEach(b => b?.classList.remove('accent'));
     if (sidePanelOpen) {
+      if (currentActiveTab === 'ai') btnAi?.classList.add('accent');
       if (currentActiveTab === 'kanban') btnKanban?.classList.add('accent');
       if (currentActiveTab === 'chat') btnChat?.classList.add('accent');
       if (currentActiveTab === 'members') btnMembers?.classList.add('accent');
@@ -779,16 +801,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   window.setSideTab = function(tab) {
     currentActiveTab = tab;
-    ['kanban', 'chat', 'members'].forEach(t => {
+    ['ai', 'kanban', 'chat', 'members'].forEach(t => {
       const panel = document.getElementById(`panel-${t}`);
       const btn = document.getElementById(`tabBtn-${t}`);
       if (panel && btn) {
         if (t === tab) {
           panel.classList.remove('hidden');
-          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5 relative';
+          btn.className = 'flex-1 py-2.5 px-2 font-medium border-b-2 border-primary-var text-primary-var flex items-center justify-center gap-1.5 relative shrink-0';
         } else {
           panel.classList.add('hidden');
-          btn.className = 'flex-1 py-2.5 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative';
+          btn.className = 'flex-1 py-2.5 px-2 font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-1.5 relative shrink-0';
         }
       }
     });
@@ -1055,6 +1077,9 @@ diff --git a/config/db.js b/config/db.js
 
   // 12. Live Collaborative AI Advisor Thread (Tất cả thành viên + Cố Vấn AI cùng trò chuyện)
   window.quickAskAdvisor = function(promptText) {
+    if (!sidePanelOpen || currentActiveTab !== 'ai') {
+      openSideTab('ai');
+    }
     const input = document.getElementById('advisorInput');
     if (input) input.value = promptText;
     submitAdvisorQuestion();
@@ -1077,9 +1102,13 @@ diff --git a/config/db.js b/config/db.js
       return;
     }
 
-    // 1. XÓA NGAY LẬP TỨC Ô NHẬP & GIỮ FOCUS
+    // 1. XÓA NGAY LẬP TỨC Ô NHẬP & XỬ LÝ FOCUS ĐÚNG CHO MOBILE (TRÁNH ZOOM iOS)
     input.value = '';
-    input.focus();
+    if (window.innerWidth < 768) {
+      input.blur();
+    } else {
+      input.focus();
+    }
 
     // 2. Gửi qua socket để TẤT CẢ mọi người trong phòng cùng nhận và AI cùng trả lời
     socket.emit('send-advisor-msg', {
