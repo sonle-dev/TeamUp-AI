@@ -370,7 +370,7 @@ module.exports = function setupSignaling(io) {
           : '';
         const key = process.env.GEMINI_API_KEY;
 
-        const prompt = `Bạn là Senior Tech Lead & Cố Vấn Đồ Án Kỹ Thuật (Gemini 3.1) của TeamUp AI, đang ngồi trong phòng họp trực tiếp cùng các sinh viên/developer.
+        const prompt = `Bạn là Senior Tech Lead & Cố Vấn Đồ Án Kỹ Thuật (Agent AI) của TeamUp AI, đang ngồi trong phòng họp trực tiếp cùng các sinh viên/developer.
 Thành viên ${senderName} (${senderRole}) vừa nhắn vào phòng thảo luận chung:
 "${text}"
 
@@ -392,7 +392,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           id: 'adv_ai_' + Date.now(),
           isAi: true,
           senderName: 'Cố Vấn Kỹ Thuật AI',
-          senderRole: 'Gemini 3.1 Tech Lead',
+          senderRole: 'AI Tech Lead',
           senderAvatar: '',
           message: answer,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -414,7 +414,7 @@ Hãy phản hồi trực tiếp cho ${senderName} và cả nhóm:
           id: 'adv_ai_err_' + Date.now(),
           isAi: true,
           senderName: 'Cố Vấn Kỹ Thuật AI',
-          senderRole: 'Gemini 3.1 Tech Lead',
+          senderRole: 'AI Tech Lead',
           senderAvatar: '',
           message: `⚠️ ${errMsg}`,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })

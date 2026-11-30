@@ -207,7 +207,7 @@ Tôi có thể tham mưu trực tiếp cho nhóm về:
 4. 🛠️ Tư vấn luồng kiến trúc hệ thống hoặc phản biện giải pháp kỹ thuật.
 
 👉 Bạn hãy gõ câu hỏi kỹ thuật cụ thể (ví dụ: "Thiết kế bảng đơn hàng thế nào?", "So sánh JWT và Session") hoặc bấm các nút gợi ý nhanh!
-💡 Mẹo: Nhập Google Gemini API Key tại nút [Cài đặt ⚙️] ở góc trên bên phải để AI suy luận trực tiếp bằng Gemini 3.1 cho mọi câu hỏi tự do nhé!`;
+💡 Mẹo: Nhập API Key tại nút [Cài đặt ⚙️] ở góc trên bên phải để Trợ lý AI suy luận chuyên sâu trực tiếp cho mọi câu hỏi tự do nhé!`;
       } else if (q.includes('csdl') || q.includes('database') || q.includes('bảng') || q.includes('schema') || q.includes('erd')) {
         demoAdvice = `🏛️ KIẾN TRÚC CƠ SỞ DỮ LIỆU ĐỀ XUẤT (DATABASE SCHEMA / ERD)
 
@@ -256,7 +256,7 @@ Tôi có thể tham mưu trực tiếp cho nhóm về:
 
 • Chương 2: Khảo sát hiện trạng & Cơ sở lý thuyết
   - Đánh giá các ứng dụng hiện có trên thị trường.
-  - Tìm hiểu các công nghệ cốt lõi (WebRTC, WebSocket, AI Gemini, Cloud Deploy).
+  - Tìm hiểu các công nghệ cốt lõi (WebRTC, WebSocket, Agent AI, Cloud Deploy).
 
 • Chương 3: Phân tích & Thiết kế hệ thống
   - Sơ đồ ca sử dụng (Use Case Diagram).
@@ -281,7 +281,7 @@ Vấn đề nhóm đưa ra liên quan trực tiếp đến kiến trúc và quy 
 • Bước 2: Viết trước API Contract (định dạng Request/Response JSON) để các thành viên có thể làm việc song song không bị phụ thuộc.
 • Bước 3: Đưa việc này lên bảng Kanban và gán rõ người chịu trách nhiệm kiểm thử.
 
-💡 Lưu ý: Bạn có thể nhập Gemini API Key miễn phí tại nút [Cài đặt ⚙️] hoặc file .env để AI suy luận chuyên sâu theo thời gian thực cho mọi câu hỏi tự do!`;
+💡 Lưu ý: Bạn có thể nhập API Key tại nút [Cài đặt ⚙️] hoặc file .env để Trợ lý AI suy luận chuyên sâu theo thời gian thực cho mọi câu hỏi tự do!`;
       }
       return res.json({ success: true, answer: demoAdvice });
     }

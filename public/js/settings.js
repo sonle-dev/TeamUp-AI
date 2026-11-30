@@ -155,7 +155,7 @@ class SettingsManager {
     document.body.classList.remove('layout-meet', 'layout-bento', 'layout-ide', 'layout-lecture');
     document.body.classList.add('layout-' + layoutName);
 
-    const names = { meet: 'Mẫu 1 (Meet)', bento: 'Mẫu 2 (Bento)', ide: 'Mẫu 3 (Dev IDE)', lecture: 'Mẫu 4 (Giảng đường)' };
+    const names = { meet: 'Tiêu Chuẩn', bento: 'Mẫu Bento', ide: 'Mẫu Dev IDE', lecture: 'Mẫu Giảng Đường' };
     const hPill = document.getElementById('headerLayoutPill');
     if (hPill) {
       hPill.innerText = names[layoutName] || layoutName;
